@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lawn watering planner</title>
+<meta name="claude:search" content="A Green Oasis Design lawn irrigation planner that turns lawn size, address, soil and each sprinkler zone into this week's watering timetable and a full-year, month-by-month controller program following The Lawn Guide by Philip Sharples. It includes a catch-cup test, a lawn-care calendar explaining what to do when and why, and a branded PDF report to share with clients. Dark header, ivory page, gold accents.">
+<meta name="author" content="Green Oasis Design, Lionel Ely-Marius">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=DM+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fafaf8,#111612);--ink:light-dark(#111612,#fafaf8);--mute:light-dark(#5e665d,#a3aba1);
+--hdr:light-dark(#111612,#0b0f0c);--gold:#cbaf7b;--gold2:#dccaa7;
+--lawn:light-dark(#2d4a2b,#9cc29a);--lawn2:light-dark(#f3f1eb,#1b211c);--line:light-dark(#e2dfd7,#2c332d);
+--water:light-dark(#4f6f52,#a9c7a3);--waterbg:light-dark(#eef1ea,#1d261e);--warn:light-dark(#9a3b12,#f0b48a);--card:light-dark(#ffffff,#171d18);--frost:light-dark(#ebe8e0,#20262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Urbanist,"Plus Jakarta Sans",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}h3{font-size:19px}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.top{background:var(--hdr);color:#fff}
+.skip{position:absolute;left:-999px;top:8px;z-index:30;background:var(--gold);color:#000;padding:10px 14px}.skip:focus{left:8px}
+.brand{font:600 15px/1.2 Urbanist,"Plus Jakarta Sans",sans-serif;color:#b4bbb1;margin-bottom:10px;display:flex;align-items:center;gap:10px}.brand img{height:64px;width:auto;background:#fff;border-radius:10px;padding:6px 10px;display:block}
+header.top p{margin:8px 0 0;color:#b4bbb1;max-width:66ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;margin-top:22px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.year{background:var(--card);color:var(--ink);border-radius:14px;padding:16px 14px 10px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;min-height:270px}
+.mo{color:inherit;text-decoration:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:13px;text-align:center}
+.mo .col{width:100%;border-radius:6px 6px 2px 2px;background:var(--water);min-height:3px}
+.mo.off .col{background:var(--frost)}
+.mo.now b{background:var(--lawn);color:#fff;border-radius:4px;padding:0 4px}
+.mo span{color:var(--mute);line-height:1.2}
+@media(max-width:600px){.mo .pc{display:none}.year{gap:3px;padding-inline:8px}}
+.sum{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:18px;display:grid;gap:14px;align-content:start}
+.big{font:300 clamp(30px,4vw,40px)/1 Urbanist,sans-serif}
+.sum span{display:block;color:#b4bbb1;font-size:14px}
+.sum .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sum .place{font:600 18px/1.3 Urbanist,sans-serif}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input,select,button{font:16px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--lawn);background:var(--lawn);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.6;cursor:wait}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.days label{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink)}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days label:has(input:checked){background:var(--water);border-color:var(--water);color:#fff}
+.days label:has(input:focus-visible){outline:3px solid var(--water);outline-offset:2px}
+.zone{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card)}
+.zone .zh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.zone .zh input{font-weight:600}
+.zone fieldset{margin:0}
+.note{font-size:13px;color:var(--mute)}
+.msg{font-size:14px;margin:4px 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td input{min-height:36px;padding:4px 6px;width:72px;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:grid;gap:8px;align-content:start}
+.card.now{border:2px solid var(--lawn)}
+.card.off{background:var(--frost)}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--waterbg);color:var(--water)}
+.card.off .tag{background:var(--bg);color:var(--mute)}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:14px}
+.card li{display:flex;justify-content:space-between;gap:8px}
+.card li span:last-child{font-weight:600;text-align:right}
+.card .task{font-size:14px;background:var(--lawn2);border-radius:8px;padding:8px 10px}
+.bk summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}.bk ul{display:block}.bk li{display:list-item;margin-left:18px;font-size:14px}.bk small{color:var(--mute);font-size:13px}
+.yr th,.yr td{text-align:center;padding:6px 4px;min-width:34px}.yr th:first-child,.yr td:first-child{text-align:left;min-width:110px}
+.yr td.i{color:var(--lawn);font-size:18px}.yr td.p{color:var(--water)}.yr td.n{color:var(--mute)}.yr .now{background:var(--lawn2)}
+:root[data-theme=dark] .yr td.i{color:#7fd68f}
+.why td,.why th{white-space:normal;text-align:left;vertical-align:top;padding:10px 8px}.why td:first-child{font-weight:600}.why td:nth-child(2){min-width:9em}.why td:nth-child(3){min-width:18em}.why td:nth-child(4){min-width:14em}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.facts b{color:var(--ink)}
+pre{background:var(--lawn2);border-radius:10px;padding:14px;font-size:14px;white-space:pre;overflow-x:auto;max-height:480px}
+footer{background:var(--hdr);color:#b4bbb1;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.mo .col{transition:height .3s}}
+
+/* Green Oasis Design website style: Urbanist / Plus Jakarta Sans / DM Sans, ivory and near-black, gold accent, square controls */
+h1{font-weight:300;letter-spacing:.01em}h2{font-weight:400;letter-spacing:-.01em}h3{font-weight:500}
+h2::after{content:"";display:block;width:32px;height:1px;background:var(--gold);margin-top:12px}
+input,select,button,.days label,td input{border-radius:0}
+button{background:var(--gold);border-color:var(--gold);color:#000;font-family:"DM Sans",sans-serif;font-weight:500;letter-spacing:.02em}
+button:hover{background:var(--gold2);border-color:var(--gold2)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+button.ghost:hover{background:var(--lawn2)}
+.days label:has(input:checked){background:var(--gold);border-color:var(--gold);color:#000}
+input:focus-visible,select:focus-visible,button:focus-visible,.days label:has(input:focus-visible){outline-color:var(--gold)}
+.brand img{border-radius:0}
+.mo.now b{color:var(--bg)}
+.sum{border-color:rgba(203,175,123,.35);border-radius:0}
+.sum .w{color:var(--gold)}
+footer a,header a{color:var(--gold)}
+
+/* UX pass: sticky section nav, step eyebrows, aligned fields, print */
+html{scroll-padding-top:76px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.nav{position:sticky;top:0;z-index:20;background:var(--hdr);border-bottom:1px solid rgba(203,175,123,.25)}
+.navin{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px);max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto}
+.nav .logo{display:block;flex:none;background:#fff;padding:3px 8px;line-height:0}
+.nav .logo img{height:42px;width:auto}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 10px;color:#b4bbb1;text-decoration:none;font:500 12px/1 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid transparent}
+.links a:hover,.links a[aria-current=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.links a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:600px){.navin{gap:8px}.nav .logo img{height:34px}.links a{padding:0 8px;letter-spacing:.1em}}
+.eyebrow{margin:0 0 8px;color:#9a7f4c;font:500 12px/1.3 "DM Sans",sans-serif;letter-spacing:.15em;text-transform:uppercase}
+:root[data-theme=dark] .eyebrow{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .eyebrow{color:var(--gold)}}
+.step{margin-top:36px}
+fieldset>label{grid-template-rows:1fr auto;align-items:end}
+fieldset{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+button.done{background:var(--lawn);border-color:var(--lawn);color:var(--bg)}
+input:invalid{border-color:var(--warn)}
+@media print{
+ .nav,#inputs,.acts,.hero .sum,footer,.no-print,details{display:none!important}
+ header,header.top{background:#fff!important;color:#000!important}
+ header p{color:#333!important}
+ body{background:#fff;font-size:12px}
+ .band{padding:12px 0}
+ .grid{grid-template-columns:1fr!important}
+ pre{white-space:pre-wrap;max-height:none;background:#fff;border:1px solid #ccc}
+ .card{break-inside:avoid}
+ .why tr{break-inside:avoid}
+}
+[tabindex="-1"]:focus{outline:none}
+.mo:hover .col{filter:brightness(1.15)}.mo:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{scroll-margin-top:80px}.card:target,.card:focus{box-shadow:0 0 0 3px var(--gold)}
+#prog{white-space:pre-wrap}
+.card li{flex-wrap:wrap;column-gap:12px}.card li span:last-child{margin-left:auto}
+@media(max-width:600px){.links a{padding:0 6px;letter-spacing:.06em;font-size:11px}.nav .logo{padding:2px 5px}.nav .logo img{height:30px}}
+
+/* merged: weekly timetable */
+.week{background:var(--card);color:var(--ink);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;border:1px solid var(--line)}
+.day{display:flex;flex-direction:column;gap:4px;min-height:170px;border-radius:8px;padding:6px;background:var(--lawn2)}
+.day.off{background:repeating-linear-gradient(135deg,var(--lawn2) 0 6px,transparent 6px 12px)}
+.day b{font-size:13px;font-family:Urbanist,sans-serif}
+.day small{font-size:13px;color:var(--mute)}
+.chip{font-size:13px;line-height:1.25;border-radius:6px;padding:4px 5px;background:var(--water);color:#fff;overflow-wrap:anywhere}
+:root[data-theme=dark] .chip{color:#04121f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip{color:#04121f}}
+.chip i{font-style:normal;opacity:.85;display:block}
+@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day b{width:40px}.day.off{display:none}.chip{overflow-wrap:normal}}
+.wk2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.wk2{grid-template-columns:minmax(0,1fr)}}
+.wsum{display:grid;gap:14px;border:1px solid var(--line);background:var(--card);padding:18px}
+.wsum .big{font-size:clamp(28px,3.4vw,38px)}
+.wsum span{display:block;color:var(--mute);font-size:14px}
+.wsum .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cup{border:1px solid var(--line);background:var(--card);padding:4px 14px 14px;margin:8px 0 16px}
+.cup summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+textarea{font:16px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:10px;width:100%;border-radius:0;resize:vertical}
+.chk{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;color:var(--ink)}
+.chk input{width:20px;height:20px;min-height:0;accent-color:#9a7f4c}
+.toc{margin:0;padding-left:20px;display:grid;gap:6px}
+.toc li::marker{color:#9a7f4c}
+#rPrev{background:var(--card);border:1px solid var(--line);padding:18px;max-height:560px;overflow:auto;font-size:14px}
+#rPrev h3{margin:18px 0 6px;font-size:18px}#rPrev h4{margin:14px 0 4px;font:600 15px/1.3 Urbanist,sans-serif}
+#rPrev p{margin:0 0 8px}#rPrev .why{border-left:2px solid var(--gold);padding-left:10px;color:var(--mute)}
+#rPrev table{font-size:13px;margin:6px 0 12px}#rPrev th,#rPrev td{white-space:normal;text-align:left}
+.habits{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;max-width:80ch}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Sections"><div class="navin"><a class="logo" href="#top" aria-label="Green Oasis Design, back to top"><img src="data:image/jpeg;base64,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" alt="Green Oasis Design" width="49" height="42"></a><div class="links"><a href="#setup">Set up</a><a href="#week">This week</a><a href="#months">Months</a><a href="#why">Lawn care</a><a href="#report">Client report</a></div></div></nav>
+<header id="top" tabindex="-1" class="band top">
+ <div class="in">
+  <h1>Lawn watering planner</h1>
+  <p>Enter the lawn, its address and the sprinkler system once. You get this week\'s timetable, a program for every month of the year, the lawn-care jobs and why they matter, and a PDF report for your client.</p>
+  <div class="hero">
+   <div class="year" id="year" aria-label="Weekly run minutes for each month"></div>
+   <div class="sum" id="sum"></div>
+  </div>
+ </div>
+</header>
+
+<main class="band" id="main" tabindex="-1">
+ <div class="in grid">
+  <section id="inputs">
+   <p class="eyebrow" id="setup" tabindex="-1">Step 1 of 4</p>
+   <h2>Lawn and location</h2>
+   <fieldset>
+    <label>Units<select id="units"><option value="us">US (sq ft, in, gal)</option><option value="si">Metric (m², mm, L)</option></select></label>
+    <label><span>Lawn size (<span class="uA">sq ft</span>)</span><input id="size" type="number" inputmode="decimal" min="0" step="10" value="5000"></label>
+    <label title="Cool season: fescue, bluegrass, rye. Warm season: Bermuda, zoysia, St. Augustine.">Grass type<select id="grass"><option value="cool">Cool season (fescue)</option><option value="warm">Warm season (Bermuda)</option></select></label>
+    <label>Soil<select id="soil"><option value="sand">Sandy</option><option value="loam" selected>Loam</option><option value="clay">Clay</option></select></label>
+   </fieldset>
+   <label for="addr">Address</label>
+   <div class="acts" style="margin-top:4px">
+    <input id="addr" autocomplete="street-address" placeholder="Street, city, state or country" style="flex:1 1 240px;width:auto">
+    <button id="look" type="button">Get local climate</button>
+   </div>
+   <div class="msg" id="lookMsg"></div>
+   <fieldset>
+    <label>Or start from a climate like…<select id="preset"></select></label>
+   </fieldset>
+   <details>
+    <summary class="note" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Monthly climate figures (edit if you know better ones)</summary>
+    <div class="scroll"><table id="clim"></table></div>
+   </details>
+
+   <p class="eyebrow step">Step 2 of 4</p><h2>Lawn care</h2>
+   <fieldset>
+    <label>Watering method <small class="note">(Lawn Guide = heavy)</small><select id="wm"><option value="book">Heavy, 7–10 days</option><option value="std">Spread over week</option></select></label>
+    <label>Lawn type (for mowing)<select id="lt"><option value="ornamental">Ornamental</option><option value="leisure" selected>Leisure / family</option><option value="utility">Utility</option></select></label>
+    <label>The Lawn Guide's monthly jobs<select id="cal"><option value="auto">Auto</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
+   </fieldset>
+
+   <p class="eyebrow step">Step 3 of 4</p><h2>Sprinkler system</h2>
+   <fieldset>
+    <label>Controller<select id="ctrl"><option value="basic">Standard timer</option><option value="smart">Smart / weather</option></select></label>
+    <label>Cycle-and-soak setting<select id="cs"><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Start times per program<select id="starts"><option>1</option><option>2</option><option selected>3</option><option>4</option><option value="6">6+</option></select></label>
+    <label>Rain sensor<select id="rs"><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Finish watering by<input id="finish" type="time" value="07:00"></label>
+    <label><span>Water price (<span class="uP">$ per 1,000 gal</span>)</span><input id="price" type="number" inputmode="decimal" min="0" step="0.5" value="6"></label>
+   </fieldset>
+   <label style="margin-bottom:6px">Days you're allowed (or willing) to water</label>
+   <div class="days" id="days"></div>
+
+   <p class="eyebrow step">Step 4 of 4</p><h2>Zones</h2><p class="note" style="margin-top:-4px">One zone per controller station. Area, heads, sun, slope and (if you've measured it) the real watering rate set each zone's minutes.</p>
+   <div id="zones"></div>
+   <div class="acts">
+    <button id="addZone" type="button">Add zone</button>
+    <button id="split" class="ghost" type="button">Split lawn size evenly</button>
+    <span class="note" id="areaNote"></span>
+   </div>
+   <details class="cup" id="cupBox"><summary>Measure a zone's real watering rate (catch-cup test)</summary>
+    <p class="note" style="margin-top:0">Set 6 or more straight-sided cups or tins across the zone, run it for a set time, then measure the average depth. The real rate makes every run time more accurate.</p>
+    <fieldset style="margin:0">
+     <label>Zone<select id="cupZone"></select></label>
+     <label>Minutes run<input id="cupMin" type="number" inputmode="decimal" min="1" value="15"></label>
+     <label><span>Average depth (<span class="uD">in</span>)</span><input id="cupIn" type="number" inputmode="decimal" min="0" step="any" value="0.35"></label>
+    </fieldset>
+    <div class="acts" style="margin:10px 0 0"><button id="cupApply" type="button">Use this rate</button><span id="cupOut" class="note"></span></div>
+   </details>
+   <p class="note">Opens with an example 5,000 sq ft yard; replace it with yours. <span id="saved"></span></p>
+  </section>
+
+  <section>
+   <p class="eyebrow">Your result</p><h2 id="program" tabindex="-1">Whole-year program</h2>
+   <p class="note" style="margin-top:-6px">Copy this and keep it next to the controller. A smart controller does the month-to-month changes for you; set its zones to the head type, soil and sun below.</p>
+   <div class="acts"><button id="copy" class="ghost" type="button">Copy program</button><span class="note" id="copied"></span></div>
+   <pre id="prog"></pre>
+   <h3 style="margin:24px 0 8px">How it's worked out</h3>
+   <p class="note" style="font-size:14px">Each month: lawn water use = reference evapotranspiration × grass factor × sun, less 60% of normal rain. With The Lawn Guide's method (pp. 60–62), each watering refills the soil in a 6 in root zone, every 7–10 days, starting with a light wetting so the water soaks in; a light top-up is added only when the soil can't hold a week's water. The other method refills about half the root zone, a few days apart. Minutes come from each head type's typical rate and evenness. Where heads put water down faster than the soil takes it, the run is split into cycles. Grass dormant in the cold gets no program, and lines are winterized where it freezes.</p>
+  </section>
+ </div>
+</main>
+
+<section class="band" id="weekS" style="background:var(--lawn2)">
+ <div class="in">
+  <p class="eyebrow">Adjusted for rain</p><h2 id="week" tabindex="-1">This week</h2>
+  <p class="note" style="margin-top:-6px;max-width:70ch">The month's program, corrected for the rain you've had and the forecast. Check it each week, or leave a rain sensor to do the same job.</p>
+  <fieldset id="wkIn" style="max-width:760px">
+   <label>Month<select id="wkM"></select></label>
+   <label><span>Rain last 7 days (<span class="uD">in</span>)</span><input id="rPast" type="number" inputmode="decimal" min="0" step="any"></label>
+   <label><span>Rain forecast next 7 days (<span class="uD">in</span>)</span><input id="rNext" type="number" inputmode="decimal" min="0" step="any"></label>
+  </fieldset>
+  <div class="wk2">
+   <div class="week" id="wkGrid" aria-label="This week's watering timetable"></div>
+   <div class="wsum" id="wkSum"></div>
+  </div>
+  <h3 style="margin:24px 0 8px">Controller settings for this week</h3>
+  <div class="acts"><button id="copyW" class="ghost" type="button">Copy settings</button><span class="note" id="copiedW"></span></div>
+  <pre id="wkProg"></pre>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <p class="eyebrow">Twelve months</p><h2 id="months" tabindex="-1">Month by month</h2><p class="note" style="margin-top:-6px">Tap a month in the chart at the top to jump to it.</p>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+<section class="band" id="why" tabindex="-1" style="background:var(--lawn2)">
+ <div class="in">
+  <p class="eyebrow">Lawn care</p><h2>What to do, when, and why</h2>
+  <p class="note" style="margin-top:-6px;max-width:70ch">From The Lawn Guide by Philip Sharples (Table 7, “The maintenance year”, and the chapters on watering, feeding, aeration, scarification and top dressing), reworded briefly. Timed for UK and northern European lawns<span id="whyShift"></span>.</p>
+  <div class="scroll"><table id="yr" class="yr"></table></div>
+  <p class="note">● best time &nbsp; ○ possible &nbsp; · if needed. “For your sprinklers” applies the book’s advice to an automatic system.</p>
+  <div class="scroll" style="margin-top:20px"><table id="whyT" class="stack why"></table></div>
+  <h3 style="margin:28px 0 4px">Habits that save the most water</h3>
+  <ul class="habits"><li>Finish watering before about 9 am: less evaporation and wind, and the grass dries quickly, so fungus doesn't set in.</li><li>Skip watering after 1/2 in (13 mm) of rain or more; a rain sensor does this for you.</li><li>The screwdriver test: after watering, a screwdriver should slide 6 in (15 cm) into the soil. If it stops short, water is running off; use more, shorter cycles.</li><li>Mow high: taller grass shades its roots and needs less water.</li><li>Fix tilted, sunken or broken heads and keep spray off paving.</li></ul>
+ </div>
+</section>
+
+<section class="band" id="reportS">
+ <div class="in grid">
+  <div>
+   <p class="eyebrow">For your client</p><h2 id="report" tabindex="-1">Client report</h2>
+   <p class="note" style="margin-top:-6px">A Green Oasis Design PDF that walks your client through the program step by step: what was measured, each decision and why it was made, the month-by-month schedule, the controller settings and the lawn-care calendar.</p>
+   <fieldset id="rIn">
+    <label>Client name<input id="rClient" autocomplete="off" placeholder="e.g. Sally and Andreas"></label>
+    <label>Site address<input id="rSite" autocomplete="off" placeholder="Garden address"></label>
+    <label>Project reference<input id="rRef" autocomplete="off" placeholder="e.g. KR-IR-01"></label>
+    <label>Prepared by<input id="rBy" autocomplete="off"></label>
+    <label>Report date<input id="rDate" type="date"></label>
+   </fieldset>
+   <label for="rNotes" style="margin-bottom:6px">Your notes for the client (optional)</label>
+   <textarea id="rNotes" rows="4" placeholder="Anything specific to this garden: new turf, trees to protect, when you'll visit next…"></textarea>
+   <div style="margin:12px 0 4px;color:var(--mute);font-size:14px;font-weight:500">Include</div>
+   <div id="rInc">
+    <label class="chk"><input type="checkbox" id="rIncM" checked>Month-by-month schedule for each zone</label>
+    <label class="chk"><input type="checkbox" id="rIncW" checked>This week's timetable</label>
+    <label class="chk"><input type="checkbox" id="rIncL" checked>Lawn-care calendar (The Lawn Guide)</label>
+   </div>
+   <div class="acts" style="margin-top:14px"><button id="mkPdf" type="button">Create PDF report</button><button id="copyR" class="ghost" type="button">Copy report text</button></div>
+   <p class="msg" id="pdfMsg" role="status"></p>
+  </div>
+  <div>
+   <h3 style="margin-bottom:10px">What the report covers</h3>
+   <ol class="toc" id="rToc"></ol>
+   <details style="margin-top:16px" id="rPrevBox"><summary class="note" style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--ink);font-weight:600">Preview the report</summary><div id="rPrev"></div></details>
+  </div>
+ </div>
+</section>
+<footer class="band"><div class="in"><p style="margin:0 0 8px;color:#fff;font-weight:600">© 2026 Green Oasis Design · Lionel Ely-Marius. All rights reserved.</p><p style="margin:0 0 8px">Lawn-care guidance is summarised from The Lawn Guide by Philip Sharples (S &amp; H Publishing), which remains the author’s copyright.</p>Climate figures are long-term averages (about), estimated by Claude from the address or taken from the preset, so check them against a local source if you can. Watch the lawn: if it shows footprints or turns dull blue-grey, add 10%; if it's soggy, take 10% off.</div></footer>
+
+<script>
+{
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DIM=[31,28.25,31,30,31,30,31,31,30,31,30,31];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+// approximate monthly normals: eto & rain in inches per month, temp °F mean
+const PRESETS={
+ desert:{n:'Hot desert (like Phoenix)',eto:[3.2,4.2,6.2,8.4,10.4,11.4,11,9.9,8.4,6.1,3.9,2.9],rain:[.9,.9,1,.3,.1,0,1,1,.6,.6,.7,.9],temp:[56,60,65,73,82,92,95,94,88,76,64,55],grass:'warm',soil:'sand'},
+ socal:{n:'Mediterranean coast (like Los Angeles)',eto:[2.2,2.7,3.7,4.7,5.2,5.9,6.6,6.4,5.1,3.9,2.6,2],rain:[3.1,3.8,2.4,.9,.3,.1,0,0,.2,.7,1,2.3],temp:[58,58,60,62,65,68,72,73,72,68,62,57],grass:'warm',soil:'clay'},
+ texas:{n:'Hot south-central (like Dallas)',eto:[1.8,2.4,3.9,5,6.1,7.4,8.1,7.4,5.6,3.9,2.3,1.7],rain:[2.2,2.7,3.5,3.2,4.9,3.9,2.1,2.1,2.9,4.2,2.8,2.6],temp:[46,51,59,66,74,82,86,86,79,68,56,47],grass:'warm',soil:'clay'},
+ southeast:{n:'Humid southeast (like Atlanta)',eto:[1.5,2,3.3,4.5,5.4,5.8,5.9,5.3,4.2,3,1.9,1.4],rain:[4.2,4.7,4.8,3.4,3.7,4,4.6,4,3.8,3.3,4.1,4],temp:[44,48,55,63,71,78,81,80,74,63,53,46],grass:'warm',soil:'clay'},
+ florida:{n:'Subtropical (like Orlando)',eto:[2.3,2.9,4.2,5.4,6.2,6,6,5.6,4.8,3.9,2.8,2.2],rain:[2.4,2.4,3.5,2.6,3.5,7.6,7.2,7.1,6,3.1,2.2,2.6],temp:[60,63,67,71,77,81,83,83,81,75,68,62],grass:'warm',soil:'sand'},
+ plains:{n:'High plains, dry (like Denver)',eto:[1.2,1.6,2.9,4.3,5.6,6.9,7.3,6.3,4.8,3.2,1.6,1.1],rain:[.4,.4,.9,1.7,2.1,1.9,2.1,1.9,1.1,.9,.6,.4],temp:[31,33,41,48,58,68,74,72,63,51,39,30],grass:'cool',soil:'clay'},
+ midwest:{n:'Continental north (like Chicago)',eto:[.6,1,2,3.2,4.5,5.4,5.8,5,3.6,2.2,1,.6],rain:[2.1,1.9,2.5,3.7,4.5,4.1,3.7,4.9,3.2,3.4,2.9,2.2],temp:[25,29,39,50,60,70,75,73,66,54,41,30],grass:'cool',soil:'clay'},
+ northeast:{n:'Northeast (like New York)',eto:[.7,1.1,2.1,3.3,4.4,5.1,5.5,4.7,3.4,2.1,1.1,.7],rain:[3.6,3.1,4.3,4.1,4.2,4.5,4.6,4.4,4.3,4.4,3.6,4.4],temp:[33,36,43,54,64,73,78,77,70,58,48,38],grass:'cool',soil:'loam'},
+ ukse:{n:'South-east England (like London)',eto:[.4,.7,1.4,2.2,3.3,3.7,3.9,3.2,2,1.1,.5,.3],rain:[2.2,1.6,1.7,1.7,1.9,1.8,1.8,2,1.9,2.7,2.3,2.2],temp:[41,42,46,50,56,62,66,65,60,54,46,42],grass:'cool',soil:'clay'},
+ uknw:{n:'North and west UK (like Manchester)',eto:[.4,.6,1.2,2,3,3.3,3.4,2.8,1.8,.9,.4,.3],rain:[3.1,2.4,2.4,2.2,2.3,2.6,2.4,3,2.9,3.6,3.5,3.7],temp:[40,40,44,47,53,58,62,61,57,51,45,41],grass:'cool',soil:'loam'},
+ nweu:{n:'North-west Europe (like Amsterdam)',eto:[.4,.6,1.3,2.2,3.2,3.5,3.7,3.1,1.9,1,.4,.3],rain:[2.7,2.2,2.2,1.6,2.2,2.4,3.1,3.3,3.2,3.3,3.3,3],temp:[38,39,44,50,56,61,65,65,59,52,45,40],grass:'cool',soil:'sand'},
+ pnw:{n:'Marine northwest (like Seattle)',eto:[.6,1,1.9,2.8,3.9,4.5,5.3,4.6,3.1,1.6,.7,.5],rain:[5.6,3.5,3.7,2.7,1.9,1.4,.6,.9,1.5,3.5,6.3,5.4],temp:[42,44,47,51,57,62,67,67,62,53,46,41],grass:'cool',soil:'loam'}};
+const TYPES={spray:{n:'Fixed spray heads',pr:1.6,eff:.65},rotor:{n:'Gear rotors',pr:.6,eff:.75},mp:{n:'Rotary nozzles (MP)',pr:.45,eff:.8},impact:{n:'Impact heads',pr:.5,eff:.7},drip:{n:'Subsurface drip',pr:.9,eff:.9}};
+const SOIL={sand:{awc:.06,inf:1,dep:.4},loam:{awc:.15,inf:.5,dep:.2},clay:{awc:.18,inf:.2,dep:.1}};
+const SUN={full:1,part:.75,shade:.5};
+const SLOPE={flat:{n:'Flat',f:1},gentle:{n:'Gentle slope',f:.75},steep:{n:'Steep slope',f:.5}};
+const KC={cool:.8,warm:.6};
+
+// The Lawn Guide (Philip Sharples): mowing heights, Table 9 (p. 50)
+const MOW={ornamental:{s:'5–10',w:'12–18',f:'every 2–3 days'},leisure:{s:'15–20',w:'20–25',f:'every 3–4 days'},utility:{s:'25',w:'25+',f:'every 6–7 days'}};
+// mowing phase per month in the book's calendar (pp. 29–45)
+const MPH=['winter','winter','start','lower','lower','summer','summer','summer','raise','winterset','growth','winter'];
+// The Lawn Guide's monthly jobs, reworded briefly, UK months (pp. 29–45)
+const BOOK=[
+ [['Service the mower and tools; oil moving parts, clean off old grass (unplugged).',29],['Set the lawn edges with an edging iron or shears.',29],['Clear debris; pick out weeds by hand when you inspect the lawn.',29],['Watch for disease, especially Fusarium patch.',29],['Repair hollows: lift the turf and add soil, or lightly dress the dip and brush it in.',29],['Soak dog-urine patches heavily, as soon as possible.',29],['Keep off the lawn when it is frosty.',29]],
+ [['Brush off worm casts with a stiff broom once the surface is dry.',31],['Rake out dead growth with a spring-tine rake.',31],['Finish any big turfing jobs in good weather, on fairly dry soil.',31],['Watch for disease; keep off frost (it causes frost burn).',31],['Soak dog-urine patches heavily.',31]],
+ [['If the soil has warmed, start mowing at a high cut, just tipping the grass.',33],['Late in the month, prepare for over-sowing: rake small lawns, lightly scarify large ones.',33],['Hand-pick germinating weeds (a daisy grubber helps).',33],['Watch for disease; keep off frost; set the edges.',33]],
+ [['Dig out coarse grass, fill with topsoil, firm and over-sow.',34],['Treat moss with lawn sand, water it in, then rake out the dead moss.',34],['Apply a selective lawn weed-killer (never glyphosate); follow the label.',34],['Mid-month, feed with a lawn fertiliser (avoid over 36% nitrogen) and water it in thoroughly.',34]],
+ [['Keep mowing and slowly lower the cut to summer height.',36],['A second selective weed-killer if stubborn weeds remain.',36],['Watering may be needed: watch the forecast.',36],['Second lawn sand if moss persists; water it in, rake out dead moss.',36],['Aerate if drainage, compaction or thatch is a problem.',36],['Check for disease, especially after an April nitrogen feed.',36]],
+ [['Summer height of cut should now be set; check and adjust the mower blades.',37],['Ornamental lawns: a light top-dressing of topsoil keeps the surface true.',37],['In dry spells, water heavily and infrequently.',37],['If thatch is a problem, scarify lightly and water afterwards.',37],['Trim edges; keep hand-weeding.',37]],
+ [['If the lawn is weak and thin, a very light low-nitrogen feed (10% N or less; tomato or rose feed works).',38],['In dry spells, water heavily and infrequently.',38],['Trim edges; pull 5–10 weeds every time you mow.',38],['Prick the surface lightly with a hand fork: water drains in faster and thatch breaks down.',38]],
+ [['In dry spells, water heavily and infrequently.',39],['If the lawn is uneven, a light top-dressing brushed well in.',39],['Trim edges; hand-weed.',39],['Look the lawn over mid-month to decide whether it needs an autumn feed.',66]],
+ [['Towards month end, start raising the cut to winter height.',40],['In dry spells, water heavily and infrequently.',40],['Best month for moss: lawn sand, water it in, rake out the dead moss.',40],['If drainage is poor, aerate at the end of the month.',40],['Brush off worm casts when dry; trim edges; weed; watch for disease.',40]],
+ [['By month end, have the mower at winter height.',42],['In dry spells, water heavily and infrequently.',42],['Rake out dead moss; aerate now if you missed September.',42],['Lay turf or seed worn patches now.',42],['Clear leaves; brush the lawn twice this month before mowing.',43],['An iron-based feed for winter colour; no strong fertiliser (it invites disease).',43]],
+ [['Mow only if the grass is growing.',44],['Service the equipment and store it somewhere dry for winter.',44],['Clear debris; keep off frost; watch for disease.',44],['Turf can still be laid.',44]],
+ [['Read the guide and plan next year.',45],['Note where shade holds the lawn back and improve the light if you can.',45],['Maintain equipment; clear debris; keep off frost; watch for disease.',45],['If the soil is not too wet, aerate lightly with a fork or solid tines for winter drainage.',45]]];
+// Table 7 (p. 27): i = ideal, p = possible, n = if needed, . = not done; Jan..Dec
+const JOBS=[
+ ['Mow','.piiiiiiiii.','Mow by growth, not by date. A higher cut makes a stronger plant: even 1 mm more lets it photosynthesise better and root deeper. Raise the cut for winter so roots go deep and the lawn copes with wear and shade. Mow when the grass is dry for a clean cut.','Taller grass roots deeper, so it can go longer between waterings. Mow before watering, not straight after.','26, 33–40, 50'],
+ ['Water','..piiiiiipp.','The aim is to refill the soil, not wet the leaves. Heavy, infrequent watering pushes roots deep, resists drought and discourages disease. Light, frequent watering keeps roots shallow, builds thatch and is lost to the air the next day. A slightly dry surface lets air in and drives roots down. Most lawns manage about 8 months a year without watering.','Water at the first signs of drought (dull or bluish tint, footprints that stay). Refill every 7–10 days; dry soil sheds water, so wet it lightly first, then apply the rest. A hot, dry, windy week can take 25 mm or more out of the soil.','26, 60–62'],
+ ['Feed','...ipp.pi...','Spring and early autumn are when roots and shoots grow most, so feeding then gives colour, density and fast recovery from wear. Too early in spring invites disease and the grass can’t use it. Too much nitrogen builds thatch, weakens wear tolerance and brings disease. Sandy soils need 2–4 light feeds a year, others 1–2; fine fescues need very little.','Water every feed in straight away: water carries the granules into the soil and turns them into food the grass can take up. If the soil is hard and dry, water before feeding too.','26, 34, 38, 43, 60, 65–68, 70'],
+ ['Aerate','.ppippppipp.','Feet and mowers squash soil pores, leaving no room or oxygen for roots and a surface that stays wet. Aerating lets water drain in, air in and bad gases out, deepens roots for drought resistance and speeds thatch breakdown. Spring and autumn are usual; summer helps because the soil’s oxygen demand is high; winter work improves drainage and lets the soil warm faster in spring. Only hollow tines or a lifting fork relieve compaction.','More of your water soaks in instead of running off. Aerate when the soil is dryish but soft enough for the tines, so hold off watering for a day or two if it’s soggy.','26, 36, 38, 40, 45, 72–75'],
+ ['Scarify','...pi...i...','Removes thatch. 5–10 mm of thatch is good: it holds moisture and cushions the lawn. More than that harbours pests and disease, traps feed, keeps roots shallow and lowers drought tolerance. Lightly in late spring to clear winter debris; heavily in autumn. The grass must be growing strongly; feed lightly 1–2 weeks before.','Thick thatch stops water reaching the soil. Water well afterwards: scarifying is damaging and recovery depends on it.','27, 37, 77–79'],
+ ['Top-dress','...pippipp..','Smooths bumps and hollows, dilutes thatch and gives an even cut. A sandy dressing improves drainage; a finer, loamy one helps a drought-prone lawn hold water. Apply after aerating or scarifying so it keys into the holes, in dry weather with no heavy rain due for 2–3 days.','Keep the sprinklers off for 2–3 days afterwards so the dressing stays dry enough to work in (following the book’s dry-weather advice).','27, 37, 39, 81–82'],
+ ['Weed control','..iiippiii..','A dense lawn is the best defence: it shades weed seeds so they can’t germinate. Hand-weed every time you mow; use a selective lawn weed-killer in spring if needed, never glyphosate, which kills grass too.','A well-watered, dense lawn leaves fewer gaps for weeds.','27, 33–38'],
+ ['Disease control','nnnnnnnnnnnn','Disease can strike any month. The best defence is steady, correct care: nitrogen at the right time and dose, top dressing of the right pH, and correct irrigation. Shade, humidity and soil pH also play a part; watch especially for Fusarium patch in winter.','Over-watering and light, frequent watering both encourage disease. Water early in the day, deeply and only when needed.','27, 29, 36'],
+ ['Moss control','...i....i...','Autumn is the most effective time (September is best), spring also works. Lawn sand’s iron kills the moss and its small amount of nitrogen feeds the grass. Wait until the moss is fully dead before raking it out.','Water the lawn sand in after applying it.','28, 34, 36, 40'],
+ ['Seed (over-sow)','..pii..pipp.','Mowing stops grass from seeding itself and each plant has a limited life, so the lawn needs fresh seed now and then. Spring and autumn renovation work best: moisture and warmth make shoot and root growth peak.','From late spring to autumn, water straight after sowing and keep young grass watered all summer or it dries out and dies.','28, 33, 34'],
+ ['Lay turf','.ppiipppipp.','Same seasons as seeding. Do soil work when the ground is fairly dry.','Water new turf immediately after laying, from late spring to autumn.','28, 31, 42, 44'],
+ ['Worm casts','.p......pp..','Brush casts off with a stiff broom once the surface is dry. Brushing them wet smears soil into the lawn.','Brush on a dry morning, before a watering day.','31, 40, 42'],
+ ['Keep off frost','pp.......ppp','Walking on frozen grass crushes the leaf cells and leaves blackened footprints (frost burn). The grass recovers, but avoid it.','No watering in frost; this is when the system is off.','29, 31, 44, 45'],
+ ['Dog-urine patches','pp.........p','Dormant winter grass can’t grow out of urine scorch.','Soak the patch heavily, as soon as possible after it happens.','29, 31']];
+const south=()=>S.clim.temp[6]<S.clim.temp[0];
+const bookOn=()=>S.cal==='on'||(S.cal!=='off'&&S.grass==='cool');
+const bm=m=>south()?(m+6)%12:m; // book month for this calendar month
+function mowLine(p){
+ const L=MOW[S.lt]||MOW.leisure,u=v=>si()?v+' mm':v+' mm (about '+v.replace(/\d+/g,d=>(d/25.4).toFixed(1))+' in)';
+ if(p.status==='Winterized'||p.status==='Dormant')return 'No mowing; keep off frozen grass.';
+ const ph=bookOn()?MPH[bm(p.m)]:(p.k===1?'summer':'growth');
+ return {winter:`Only if growing, at winter height ${u(L.w)}.`,start:`If growing, start at a high cut, just tipping the grass.`,lower:`As growth dictates, lowering gradually towards ${u(L.s)}.`,summer:`${L.f[0].toUpperCase()+L.f.slice(1)} at summer height ${u(L.s)}.`,raise:`${L.f[0].toUpperCase()+L.f.slice(1)}; from month end raise towards ${u(L.w)}.`,winterset:`As growth dictates; winter height ${u(L.w)} by month end.`,growth:`Only if growing, at ${u(L.w)}.`}[ph];
+}
+
+const example=()=>({units:'us',size:5000,grass:'cool',soil:'loam',addr:'',preset:'midwest',place:'',summary:'',restr:'',
+ clim:{eto:PRESETS.midwest.eto.slice(),rain:PRESETS.midwest.rain.slice(),temp:PRESETS.midwest.temp.slice()},
+ wm:'book',lt:'leisure',cal:'auto',ctrl:'basic',cs:'yes',starts:3,rs:'yes',finish:'07:00',price:6,days:[0,2,4,5],
+ zones:[{name:'Front lawn',type:'rotor',area:2000,sun:'full',slope:'flat',rate:0},{name:'Back lawn',type:'rotor',area:2400,sun:'part',slope:'flat',rate:0},{name:'Side strip',type:'spray',area:600,sun:'full',slope:'gentle',rate:0}],
+ wk:{m:-1,past:0,next:0},r:{client:'',site:'',ref:'',by:'Lionel Ely-Marius',date:'',notes:'',incM:true,incW:true,incL:true}});
+
+let S=example(), docRef=null, timer=null, loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};
+const si=()=>S.units==='si';
+const A=v=>si()?v/10.764:v;          // sq ft -> display
+const Ain=v=>si()?v*10.764:v;        // display -> sq ft
+const D=v=>si()?v*25.4:v;            // inches -> display
+const Din=v=>si()?v/25.4:v;
+const T=v=>si()?(v-32)*5/9:v;
+const Tin=v=>si()?v*9/5+32:v;
+const V=g=>si()?g*3.785:g;           // gallons -> display
+const fA=v=>Math.round(A(v)).toLocaleString()+(si()?' m²':' sq ft');
+const fD=v=>si()?Math.round(D(v))+' mm':v.toFixed(2)+'″';
+const fV=g=>Math.round(V(g)).toLocaleString()+(si()?' L':' gal');
+const fT=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60,ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(mi).padStart(2,'0')} ${ap}`};
+const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${esc(x.n||x)}</option>`).join('');
+
+$('preset').innerHTML='<option value="">Choose a climate…</option>'+opt(PRESETS,'');
+$('days').innerHTML=DAYS.map((d,i)=>`<label><input type="checkbox" id="d${i}">${d}</label>`).join('');
+
+// ---------- model ----------
+function pickDays(allowed,n){
+ if(n<=0)return [];if(n>=allowed.length)return allowed.slice();
+ let best=null,bs=1e9;
+ const go=(st,cur)=>{if(cur.length===n){const g=cur.map((d,i)=>((cur[(i+1)%n]-d+7)%7)||7);const sc=Math.max(...g)-Math.min(...g);if(sc<bs){bs=sc;best=cur.slice()}return}for(let i=st;i<allowed.length;i++)go(i+1,[...cur,allowed[i]])};
+ go(0,[]);return best;
+}
+function month(m,o){
+ const c=S.clim,wk=DIM[m]/7,t=c.temp[m];
+ const so=SOIL[S.soil],maxPer=6*so.awc*.5;
+ const allowed=S.days.length?S.days.slice().sort((a,b)=>a-b):[0,1,2,3,4,5,6];
+ const warm=S.grass==='warm';
+ const lo=warm?50:35,hi=warm?60:45;
+ const k=t>=hi?1:t>=lo?.5:0;
+ const freeze=t<=34||(m>0&&c.temp[m-1]<=32&&t<40);
+ let status=k===1?'Active':k?'Slowing / waking':'Dormant';
+ if(!k&&freeze)status='Winterized';
+ const rainW=o&&o.rainW!=null?o.rainW:c.rain[m]/wk*.6;
+ const book=S.wm!=='std',usable=6*so.awc*.6;
+ let I=7;
+ if(book){const lim=S.zones.map(z=>Math.max(0,c.eto[m]/wk*KC[S.grass]*k*SUN[z.sun]-rainW)).filter(x=>x>=.08).map(x=>Math.max(7,Math.min(10,Math.floor(usable/(x/7)))));if(lim.length)I=Math.min(...lim)}
+ const zones=S.zones.map(z=>{
+  const ty=TYPES[z.type]||TYPES.rotor,pr=z.rate>0?z.rate:ty.pr,sf=(SLOPE[z.slope]||SLOPE.flat).f;
+  const need=c.eto[m]/wk*KC[S.grass]*k*SUN[z.sun];
+  const net=Math.max(0,need-rainW);
+  let n=net<.08?0:Math.min(allowed.length,Math.max(1,Math.ceil(net/maxPer-.001)));
+  let per=n?net/n/ty.eff:0,mins=per/pr*60,topMins=0,top=0,dN=n;
+  if(book){ // The Lawn Guide pp. 60–62: refill the soil, heavy every 7–10 days, light top-up only if needed
+   n=net<.08?0:1;dN=n;let deep=n?Math.min(usable,net/7*I):0;
+   if(n&&I===7&&net>usable){
+    if(net-usable<=usable*.5){top=net-usable;n=2} // light top-up a few days later
+    else{dN=n=Math.min(allowed.length,Math.ceil(net/usable-.001));deep=net/dN} // soil too shallow for a week: several heavy refills
+   }
+   per=deep/ty.eff;mins=per/pr*60;topMins=top/ty.eff/pr*60;if(topMins<2){topMins=0;if(top&&n===2)n=1;top=0};
+  }
+  let monthly=false;
+  if(!k&&!freeze&&c.rain[m]<1){monthly=true;per=.5/ty.eff;mins=per/pr*60;n=0} // dormant & dry: one soak a month
+  let cyc=1;
+  if(pr>so.inf*sf&&mins>0){const maxC=Math.max(3,so.dep*sf/pr*60);cyc=Math.min(4,Math.ceil(mins/maxC))}
+  if(book&&mins>0&&!monthly)cyc=Math.max(cyc,2); // light wetting first, then the bulk (p. 62)
+  if(S.cs==='no')cyc=Math.min(cyc,S.starts);
+  const area=num(z.area,0);
+  const wkMin=monthly?0:book?(n?mins*(I>7?7/I:dN):0)+topMins:mins*n;
+  const galW=monthly?per*area*.623/wk:book?((n?per*(I>7?7/I:dN):0)+top/ty.eff)*area*.623:per*n*area*.623;
+  return {...z,pr,eff:ty.eff,inf:so.inf*sf,need,net,n,mins,cyc,per:mins/cyc,monthly,topMins,wkMin,gal:galW*wk,galW};
+ });
+ const n=Math.max(0,...zones.map(z=>z.n));
+ const every=book&&n&&I>7?I:0;
+ const days=every?[]:pickDays(allowed,n);
+ const zDays=zones.map(z=>every?[]:book&&z.topMins?days.slice(0,2):pickDays(days,z.n)||[]);
+ const run=zones.reduce((a,z)=>a+(z.n||z.monthly?z.mins:0),0);
+ const [fh,fm]=(S.finish||'07:00').split(':').map(Number);
+ const start=Math.floor((fh*60+fm-run)/15)*15;
+ const weekMin=zones.reduce((a,z)=>a+z.wkMin,0);
+ const short=k?(every?I+'d':n?n+'×':'rain'):'';
+ const head=every?`One heavy watering every ${I} days`:book&&n===2&&zones.some(z=>z.topMins)?`Heavy on ${DAYS[days[0]]}, light top-up ${DAYS[days[1]]}`:book&&n>1?`Heavy watering ${n} days a week: ${days.map(d=>DAYS[d]).join(', ')}`:book&&n?`One heavy watering a week: ${DAYS[days[0]]}`:n?`${n} day${n>1?'s':''} a week: ${days.map(d=>DAYS[d]).join(', ')}`:'';
+ const gal=zones.reduce((a,z)=>a+z.gal,0);
+ const monthly=zones.some(z=>z.monthly);
+ return {m,t,k,status,freeze,zones,n,days,zDays,run,start,weekMin,gal,monthly,rainW,eto:c.eto[m],every,book,short,head,I,usable,allowed};
+}
+function tasks(Y,m){
+ const p=Y[m],prev=Y[(m+11)%12],next=Y[(m+1)%12],out=[];
+ const peak=Y.reduce((a,b)=>b.weekMin>a.weekMin?b:a,Y[0]);
+ if(p.k&&!prev.k)out.push(prev.status==='Winterized'?'Spring start-up: open the main valve slowly, run each zone, fix broken or tilted heads, test the rain sensor.':'Grass is waking up: turn the program back on.');
+ if(p.k&&p.m===(peak.m+10)%12)out.push('Before the heat: do a catch-cup test on each zone and clean nozzles.');
+ if(p===peak&&p.weekMin)out.push('Peak month. Fix dry spots by adjusting heads, not by raising every zone.');
+ if(p===peak&&/^uk/.test(S.preset||'')||p===peak&&/United Kingdom|England|Scotland|Wales|Northern Ireland|\bUK\b/.test(S.place))out.push('In a dry summer, check your water company for a hosepipe ban; bans usually cover sprinklers and irrigation systems too.');
+ if(p.k&&next.k<p.k&&next.k!==undefined)out.push('Days are cooling: cut run times as shown next month.');
+ if(next.status==='Winterized'&&p.status!=='Winterized')out.push('Winterize before the first hard freeze: shut off the water, drain or blow out the lines, set the controller to off.');
+ if(p.status==='Winterized')out.push('System off and drained. Keep the controller unplugged or on rain mode.');
+ if(p.monthly)out.push('Dormant but dry: one deep watering this month keeps roots alive.');
+ if(p.k&&S.rs==='no'&&p.rainW>=.6)out.push('Wet month and no rain sensor: pause the controller for 2 days after ½ in (13 mm) of rain.');
+ if(p.book&&p.n&&!prev.n)out.push('Water when the lawn first shows drought: a dull or bluish tint, or footprints that stay (The Lawn Guide p. 60). Over-watering harms as much as under-watering.');
+ if(p.every&&S.days.length&&S.days.length<7)out.push(`Set the controller to interval mode, every ${p.every} days. If you may only water on set days, use the first allowed day after that.`);
+ if(p.k&&S.ctrl==='smart')out.push('Smart controller: leave it on auto; use this month as a check on its run times.');
+ return out;
+}
+
+// ---------- render ----------
+function zonesForm(){
+ $('zones').innerHTML=S.zones.map((z,i)=>`<div class="zone">
+  <div class="zh"><input id="zn${i}" aria-label="Zone name" value="${esc(z.name)}"><button class="ghost" type="button" data-del="${i}">Remove</button></div>
+  <fieldset>
+   <label>Sprinkler heads<select id="zt${i}">${opt(TYPES,z.type)}</select></label>
+   <label>Area (${si()?'m²':'sq ft'})<input id="za${i}" type="number" inputmode="decimal" min="0" step="10" value="${Math.round(A(z.area))}"></label>
+   <label>Sun<select id="zu${i}">${opt({full:'Full sun',part:'Part shade',shade:'Mostly shade'},z.sun)}</select></label>
+   <label>Slope<select id="zs${i}">${opt(SLOPE,z.slope||'flat')}</select></label>
+   <label><span>Measured rate (${si()?'mm/hr':'in/hr'})</span><input id="zr${i}" type="number" inputmode="decimal" min="0" step="any" placeholder="typical ${si()?Math.round(D((TYPES[z.type]||TYPES.rotor).pr)):(TYPES[z.type]||TYPES.rotor).pr}" value="${z.rate?(si()?Math.round(D(z.rate)):+z.rate.toFixed(2)):''}"></label>
+  </fieldset></div>`).join('');
+}
+function climTable(){
+ const r=(k,f)=>S.clim[k].map((v,m)=>`<td><input id="c${k}${m}" type="number" inputmode="decimal" step="any" aria-label="${k} ${MON[m]}" value="${f(v)}"></td>`).join('');
+ $('clim').innerHTML=`<tr><th>${si()?'mm / °C':'in / °F'}</th>${MON.map(m=>`<th>${m}</th>`).join('')}</tr>
+  <tr><td>Water use (ETo)</td>${r('eto',v=>si()?Math.round(D(v)):v)}</tr>
+  <tr><td>Rain</td>${r('rain',v=>si()?Math.round(D(v)):v)}</tr>
+  <tr><td>Avg temp</td>${r('temp',v=>Math.round(T(v)))}</tr>`;
+}
+function fillTop(){
+ ['units','grass','soil','addr','wm','lt','cal','ctrl','cs','rs','finish','price'].forEach(k=>$(k).value=S[k]);
+ $('size').value=Math.round(A(S.size));$('starts').value=String(S.starts);$('preset').value=S.preset||'';
+ DAYS.forEach((d,i)=>$('d'+i).checked=S.days.includes(i));
+ document.querySelectorAll('.uA').forEach(e=>e.textContent=si()?'m²':'sq ft');
+ document.querySelectorAll('.uP').forEach(e=>e.textContent=si()?'per m³':'$ per 1,000 gal');
+ document.querySelectorAll('.uD').forEach(e=>e.textContent=si()?'mm':'in');
+ climTable();zonesForm();fillWeek();fillReport();
+}
+function whyRender(now){
+ const sh=south(),col=m=>sh?(m+6)%12:m; // calendar month -> book month
+ $('whyShift').textContent=sh?'; shifted six months because your location is in the southern hemisphere':'';
+ const mk={i:'●',p:'○',n:'·','.':''},nm={i:'best time',p:'possible',n:'if needed','.':'not needed'};
+ $('yr').innerHTML=`<tr><th>Job</th>${MON.map((m,i)=>`<th${i===now?' class="now"':''}>${m}</th>`).join('')}</tr>`+JOBS.map(j=>`<tr><td>${j[0]}</td>${MON.map((m,i)=>{const c=j[1][col(i)];return `<td class="${c==='.'?'':c}${i===now?' now':''}" title="${MON[i]}: ${nm[c]}" aria-label="${MON[i]}: ${nm[c]}">${mk[c]}</td>`}).join('')}</tr>`).join('');
+ const when=code=>{const g=t=>MON.filter((_,i)=>code[col(i)]===t);const a=g('i'),b=g('p');if(code[0]==='n')return 'Any month, if needed';return (a.length?'Best: '+a.join(', '):'')+(b.length?(a.length?'; also ':'')+b.join(', '):'')};
+ $('whyT').innerHTML='<thead><tr><th>Job</th><th>When</th><th>Why</th><th>For your sprinklers</th><th>Pages</th></tr></thead><tbody>'+JOBS.map(j=>`<tr><td>${j[0]}</td><td>${when(j[1])}</td><td>${j[2]}</td><td>${j[3]}</td><td>${j[4].split(', ').map(x=>`<span style="white-space:nowrap">${x}</span>`).join(', ')}</td></tr>`).join('')+'</tbody>';
+}
+function render(){
+ const Y=MON.map((_,m)=>month(m)),now=new Date().getMonth();
+ const peak=Math.max(1,...Y.map(p=>p.weekMin));
+ $('year').innerHTML=Y.map(p=>`<a href="#m${p.m}" aria-label="${MONTH[p.m]}: ${p.k?Math.round(p.weekMin)+' minutes a week':'no watering'}" class="mo${p.k?'':' off'}${p.m===now?' now':''}"><span>${p.k?p.short:p.monthly?'1/mo':'off'}</span><div class="col" style="height:${p.weekMin/peak*200}px"></div><b>${MON[p.m]}</b><span class="pc">${p.weekMin?Math.round(p.weekMin/peak*100)+'%':''}</span></a>`).join('');
+ const galY=Y.reduce((a,p)=>a+p.gal,0),act=Y.filter(p=>p.k).length;
+ const priceY=si()?V(galY)/1000*S.price:galY/1000*S.price;
+ const sumA=S.zones.reduce((a,z)=>a+num(z.area,0),0);
+ $('sum').innerHTML=`<div class="place" id="place"></div>
+  <div class="row"><div><div class="big">${act}</div><span>months of watering</span></div>
+  <div><div class="big">${MON[Y.reduce((a,b)=>b.weekMin>a.weekMin?b:a).m]}</div><span>peak month, ${Math.round(peak)} min/week</span></div></div>
+  <div class="row"><div><div class="big">${fV(galY)}</div><span>water a year</span></div>
+  <div><div class="big">${(si()?'':'$')+Math.round(priceY).toLocaleString()}</div><span>a year at your price</span></div></div>
+  <div><span>${fA(sumA)} in ${S.zones.length} zone${S.zones.length===1?'':'s'}; bars show weekly run minutes, waterings a week (2× = twice a week, 9d = every 9 days) and seasonal adjust % of the peak month.</span></div>`;
+ $('place').textContent=S.place?S.place+(S.summary?' — '+S.summary:''):(PRESETS[S.preset]?.n||'Your climate');
+ $('areaNote').textContent=Math.abs(sumA-S.size)>1?`Zones add up to ${fA(sumA)}; lawn size is ${fA(S.size)}.`:'';
+ // cards
+ $('cards').innerHTML=Y.map(p=>{
+  const ts=tasks(Y,p.m);
+  const zl=p.zones.map((z,i)=>{
+   const v=z.monthly?`${Math.round(z.mins)} min once`:z.n?`${z.cyc>1?z.cyc+'×'+Math.round(z.per):Math.round(z.mins)} min${z.topMins?` + ${Math.round(z.topMins)} min top-up`:''}${p.every?'':' · '+p.zDays[i].map(d=>DAYS[d]).join(' ')}`:'—';
+   return `<li><span>${esc(z.name)}</span><span>${v}</span></li>`}).join('');
+  const bk=bookOn()?BOOK[bm(p.m)]:[];
+  const head=p.n?p.head:p.monthly?'One deep watering this month':p.k?'Rain covers it; leave on with rain sensor':'No watering';
+  return `<article id="m${p.m}" tabindex="-1" class="card${p.k||p.monthly?'':' off'}${p.m===now?' now':''}">
+   <div class="hd"><h3>${MONTH[p.m]}</h3><span class="tag">${p.status}</span></div>
+   <div><b>${head}</b>${p.run?`<div class="note">Start ${fT(p.start)}, done by ${fT(p.start+p.run)}${p.weekMin?` · seasonal adjust ${Math.round(p.weekMin/peak*100)}%`:''}</div>`:''}</div>
+   ${p.n||p.monthly?`<ul>${zl}</ul>`:''}
+   <div class="facts"><span>Use <b>${fD(p.eto)}</b></span><span>Rain <b>${fD(S.clim.rain[p.m])}</b></span><span>Avg <b>${Math.round(T(p.t))}°</b></span><span>Water <b>${fV(p.gal)}</b></span></div>
+   <div class="note"><b>Mow:</b> ${esc(mowLine(p))}</div>
+   ${ts.map(t=>`<div class="task">${esc(t)}</div>`).join('')}
+   ${bk.length?`<details class="bk"${p.m===now?' open':''}><summary>The Lawn Guide: ${bk.length} jobs for ${MONTH[bm(p.m)]}</summary><ul>${bk.map(([t,pg])=>`<li>${esc(t)} <small>p. ${pg}</small></li>`).join('')}</ul></details>`:''}
+  </article>`}).join('');
+ whyRender(now);
+ renderWeek();renderToc();if($('rPrevBox').open)$('rPrev').innerHTML=reportHTML();
+ // text program
+ const L=[`YEAR-ROUND WATERING PROGRAM${S.place?' — '+S.place:''}`,`Lawn ${fA(S.size)} · ${S.grass} season grass · ${S.soil} soil · finish by ${fT(parseInt(S.finish)*60+parseInt(S.finish.split(':')[1]))}`,
+  'Zones: '+S.zones.map((z,i)=>`${i+1} ${z.name} (${(TYPES[z.type]||TYPES.rotor).n.toLowerCase()})`).join(', '),''];
+ Y.forEach(p=>{
+  L.push(`${MONTH[p.m].toUpperCase()} — ${p.status}`);
+  if(p.n||p.monthly){
+   L.push(`  ${p.every?'Every '+p.every+' days (interval mode)':p.n?'Days: '+p.days.map(d=>DAYS[d]).join(', '):'Once this month, any dry day'}   Start: ${fT(p.start)}${p.weekMin?'   Seasonal adjust: '+Math.round(p.weekMin/peak*100)+'%':''}`);
+   p.zones.forEach((z,i)=>{if(z.n||z.monthly)L.push(`  Zone ${i+1} ${z.name}: ${z.cyc>1?z.cyc+' cycles × '+Math.round(z.per)+' min':Math.round(z.mins)+' min'}${z.topMins?' + top-up '+Math.round(z.topMins)+' min':''}${z.n&&!p.book&&p.zDays[i].length<p.days.length?' ('+p.zDays[i].map(d=>DAYS[d]).join(', ')+' only)':''}`)});
+  }else L.push(p.k?'  Rain should cover it. Leave the controller on with the rain sensor.':'  Controller off.');
+  L.push('  Mow: '+mowLine(p));
+  tasks(Y,p.m).forEach(t=>L.push('  • '+t));
+  if(bookOn())BOOK[bm(p.m)].forEach(([t,pg])=>L.push(`  ◦ ${t} (Lawn Guide p. ${pg})`));
+  L.push('');
+ });
+ if(S.cs==='no'&&Y.some(p=>p.zones.some(z=>z.cyc>1)))L.push('No cycle-and-soak: use extra start times about an hour apart and set the per-cycle minutes.');
+ $('prog').textContent=L.join('\n');
+ save();
+}
+
+// ---------- input ----------
+function readTop(){
+ const was=S.units;
+ ['units','grass','soil','addr','wm','lt','cal','ctrl','cs','rs','price'].forEach(k=>S[k]=$(k).value);
+ S.price=num(S.price,0);S.finish=$('finish').value||'07:00';S.starts=+$('starts').value;
+ if(S.units===was)S.size=Ain(num($('size').value,0));
+ S.days=DAYS.map((d,i)=>$('d'+i).checked?i:-1).filter(i=>i>=0);
+ if(S.units!==was){fillTop()}
+}
+$('inputs').addEventListener('input',e=>{
+ const id=e.target.id||'',v=e.target.value;let m;
+ if(id==='preset'){const p=PRESETS[v];if(!p)return;S.preset=v;S.place='';S.summary='';S.clim={eto:p.eto.slice(),rain:p.rain.slice(),temp:p.temp.slice()};S.grass=p.grass;S.soil=p.soil;if(/^(uk|nweu)/.test(v))S.units='si';fillTop();$('lookMsg').textContent='Using typical figures for '+p.n+'.'}
+ else if(m=id.match(/^z([ntaurs])(\d+)$/)){const z=S.zones[+m[2]];if(!z)return;
+  if(m[1]==='n')z.name=v;if(m[1]==='t'){z.type=v;zonesForm();$('zt'+m[2]).focus()}if(m[1]==='a')z.area=Ain(num(v,0));if(m[1]==='u')z.sun=v;if(m[1]==='s')z.slope=v;if(m[1]==='r'){const x=parseFloat(v);z.rate=isFinite(x)&&x>0?Din(x):0}}
+ else if(/^cup/.test(id))return;
+ else if(m=id.match(/^c(eto|rain|temp)(\d+)$/)){const x=parseFloat(v);if(!isFinite(x))return;S.clim[m[1]][+m[2]]=m[1]==='temp'?Tin(x):Math.max(0,Din(x))}
+ else if(id==='addr')S.addr=v;
+ else readTop();
+ render();
+});
+$('zones').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.zones.splice(+b.dataset.del,1);zonesForm();render()});
+$('addZone').addEventListener('click',()=>{S.zones.push({name:'Zone '+(S.zones.length+1),type:'rotor',area:0,sun:'full',slope:'flat',rate:0});zonesForm();render();$('zn'+(S.zones.length-1)).focus()});
+$('split').addEventListener('click',()=>{if(!S.zones.length)return;S.zones.forEach(z=>z.area=S.size/S.zones.length);zonesForm();render()});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('prog').textContent);b.textContent='Copied ✓';b.classList.add('done');$('copied').textContent='';setTimeout(()=>{b.textContent='Copy program';b.classList.remove('done')},2200)}catch{$('copied').textContent='Select the text and copy it.';const r=document.createRange();r.selectNodeContents($('prog'));const s=getSelection();s.removeAllRanges();s.addRange(r)}});
+
+// address -> climate via Claude
+const ok12=a=>Array.isArray(a)&&a.length===12&&a.every(x=>typeof x==='number'&&isFinite(x));
+$('look').addEventListener('click',async()=>{
+ const addr=$('addr').value.trim(),msg=$('lookMsg');
+ if(!addr){msg.textContent='Type an address or at least a town first.';return}
+ const sample=window.claude?.use?await claude.use('sample'):null;
+ if(!sample){msg.textContent='Climate lookup isn\'t available here. Choose the climate most like yours below, then edit the monthly figures.';return}
+ $('look').disabled=true;msg.textContent='Asking Claude for this location\'s climate…';
+ try{
+  const r=await sample.json(`You help plan lawn irrigation. For this address, give long-term average climate normals for its location.
+Address: ${addr}
+Reply with JSON only, no prose:
+{"place":"Town, region, country","summary":"short climate description, under 12 words","eto_in":[12 numbers: average reference evapotranspiration in inches per month, January to December],"rain_in":[12 numbers: average precipitation in inches per month, January to December],"temp_f":[12 numbers: average daily mean temperature in °F, January to December],"soil":"sand, loam or clay: the most common lawn soil there","grass":"cool or warm: the usual lawn grass type there","restrictions":"one short sentence on known local or regional outdoor watering rules, or empty string"}
+If the address can't be located, reply {"error":"why"}.`,{modelTier:'default'});
+  if(r?.error||!ok12(r?.eto_in)||!ok12(r?.rain_in)||!ok12(r?.temp_f)){msg.textContent='Couldn\'t place that address'+(r?.error?': '+String(r.error):'')+'. Try adding the town and country, or pick a climate below.';return}
+  S.clim={eto:r.eto_in.map(x=>Math.max(0,x)),rain:r.rain_in.map(x=>Math.max(0,x)),temp:r.temp_f.slice()};
+  S.place=String(r.place||'').slice(0,80);S.summary=String(r.summary||'').slice(0,90);S.restr=String(r.restrictions||'').slice(0,200);S.preset='';
+  if(SOIL[r.soil])S.soil=r.soil;if(KC[r.grass])S.grass=r.grass;
+  fillTop();render();
+  msg.textContent=`Climate set for ${S.place||'this address'} (estimated by Claude; check the monthly figures). Soil and grass were set to what's common there — change them if yours differ.${S.restr?' Watering rules: '+S.restr:''}`;
+ }catch(e){msg.textContent=e?.code==='not_granted'?'Climate lookup wasn\'t allowed. Pick a climate below instead.':e?.code==='rate_limited'?'Too many lookups just now; try again in a minute.':'The lookup failed. Pick a climate below or try again.'}
+ finally{$('look').disabled=false}
+});
+
+
+// ---------- this week ----------
+const effRain=()=>S.wk.next*.8+S.wk.past*.4; // inches that count this week
+function fillWeek(){
+ $('wkM').innerHTML=MONTH.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+ $('wkM').value=String(S.wk.m>=0?S.wk.m:new Date().getMonth());
+ $('rPast').value=si()?Math.round(D(S.wk.past)):+S.wk.past.toFixed(2);
+ $('rNext').value=si()?Math.round(D(S.wk.next)):+S.wk.next.toFixed(2);
+ $('cupZone').innerHTML=S.zones.map((z,i)=>`<option value="${i}">${esc(z.name)}</option>`).join('');
+}
+function weekPlan(){
+ const m=S.wk.m>=0?S.wk.m:new Date().getMonth();
+ const p=month(m,{rainW:effRain()});
+ if(p.every){p.days=[p.allowed[0]];p.zDays=p.zones.map(z=>z.n?[p.allowed[0]]:[])}
+ if(p.monthly){p.days=[p.allowed[0]];p.zDays=p.zones.map(z=>z.monthly?[p.allowed[0]]:[])}
+ p.zones.forEach((z,i)=>{z.wd=p.zDays[i]||[]});
+ return p;
+}
+function cell(z){return z.monthly?`${Math.round(z.mins)} min`:z.cyc>1?`${z.cyc}×${Math.round(z.per)} min`:`${Math.round(z.mins)} min`}
+function renderWeek(){
+ const p=weekPlan(),W=p.days||[];
+ $('wkGrid').innerHTML=DAYS.map((d,i)=>{
+  const al=p.allowed.includes(i)&&S.days.length,ch=p.zones.map((z,zi)=>z.wd.includes(i)?`<div class="chip">${esc(z.name)}<i>${p.book&&z.topMins&&z.wd[1]===i?Math.round(z.topMins)+' min top-up':cell(z)}</i></div>`:'').join('');
+  return `<div class="day${al||!S.days.length?'':' off'}"><b>${d}</b>${ch||`<small>${al||!S.days.length?'Rest':'Off'}</small>`}</div>`}).join('');
+ const run=W.length?p.run:0,gal=p.zones.reduce((a,z)=>a+(z.wd.length?(z.monthly?z.per*num(z.area,0)*.623:z.galW*(p.every?p.every/7:1)):0),0);
+ const cost=si()?V(gal)/1000*S.price:gal/1000*S.price;
+ const what=!p.k&&!p.monthly?(p.status==='Winterized'?'System off for winter':'Grass dormant: no watering'):!W.length?'Rain covers it this week':p.every?`Water on ${DAYS[W[0]]}, then every ${p.every} days`:`${W.length} watering day${W.length>1?'s':''}: ${W.map(d=>DAYS[d]).join(', ')}`;
+ $('wkSum').innerHTML=`<div><div class="big">${W.length||0} day${W.length===1?'':'s'}</div><span>${esc(what)}</span></div>
+  <div class="row"><div><div class="big">${Math.round(p.zones.reduce((a,z)=>a+(z.wd.length?(z.monthly?z.mins:z.mins*z.wd.length-(z.topMins&&z.wd.length>1?z.mins-z.topMins:0)):0),0))}</div><span>run minutes</span></div>
+  <div><div class="big">${fV(gal)}</div><span>about ${(si()?'':'$')+cost.toFixed(2)}</span></div></div>
+  <div class="row"><div><div class="big">${fD(p.eto/(DIM[p.m]/7)*KC[S.grass]*(p.k||0))}</div><span>lawn water use (full sun)</span></div>
+  <div><div class="big">${fD(effRain())}</div><span>counted from rain</span></div></div>
+  ${run?`<span>Start ${fT(p.start)}, finished by <b>${fT(p.start+run)}</b></span>`:''}`;
+ const L=[`THIS WEEK — ${MONTH[p.m]}${S.place?' — '+S.place:''}`];
+ if(!W.length)L.push(p.k?'No watering needed: rain covers it. Leave the controller on with the rain sensor, or pause it this week.':'Controller off.');
+ else{
+  L.push(p.every?`Interval: water ${DAYS[W[0]]}, then every ${p.every} days`:`Watering days: ${W.map(d=>DAYS[d]).join(', ')}`,`Start time: ${fT(p.start)}  (ends about ${fT(p.start+run)})`,'');
+  L.push('Zone  Name                 Minutes per cycle  Cycles  Days');
+  p.zones.forEach((z,i)=>{if(z.wd.length)L.push(`${String(i+1).padEnd(6)}${z.name.slice(0,20).padEnd(21)}${String(Math.round(z.per)).padEnd(19)}${String(z.cyc).padEnd(8)}${z.wd.map(d=>DAYS[d]).join(' ')}${z.topMins?` (top-up ${Math.round(z.topMins)} min on ${DAYS[z.wd[1]]||''})`:''}`)});
+  if(S.cs==='no'&&p.zones.some(z=>z.cyc>1))L.push('','No cycle-and-soak setting: add start times about an hour apart and set the per-cycle minutes.');
+ }
+ $('wkProg').textContent=L.join('\n');
+}
+$('weekS').addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id==='wkM')S.wk.m=+e.target.value;
+ if(id==='rPast')S.wk.past=Din(num(e.target.value,0));
+ if(id==='rNext')S.wk.next=Din(num(e.target.value,0));
+ render();
+});
+$('copyW').addEventListener('click',()=>copyFrom('copyW','wkProg','copiedW','Copy settings'));
+$('cupApply').addEventListener('click',()=>{
+ const i=+$('cupZone').value,mn=num($('cupMin').value,0),dp=Din(num($('cupIn').value,0)),z=S.zones[i];
+ if(!z||!mn||!dp){$('cupOut').textContent='Enter the minutes and the average depth.';return}
+ z.rate=dp/(mn/60);zonesForm();render();
+ $('cupOut').textContent=`${z.name}: ${si()?Math.round(D(z.rate))+' mm/hr':z.rate.toFixed(2)+' in/hr'} saved to the zone.`;
+});
+async function copyFrom(btn,src,out,label){const b=$(btn);try{await navigator.clipboard.writeText(typeof src==='function'?src():$(src).textContent);b.textContent='Copied ✓';b.classList.add('done');$(out).textContent='';setTimeout(()=>{b.textContent=label;b.classList.remove('done')},2200)}catch{$(out).textContent='Copying was blocked; select the text and copy it.'}}
+
+// ---------- client report ----------
+const RK=['client','site','ref','by','date','notes'],RID={client:'rClient',site:'rSite',ref:'rRef',by:'rBy',date:'rDate',notes:'rNotes'};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function fillReport(){RK.forEach(k=>$(RID[k]).value=S.r[k]||(k==='date'?today():k==='site'?S.addr:''));$('rIncM').checked=S.r.incM;$('rIncW').checked=S.r.incW;$('rIncL').checked=S.r.incL}
+$('reportS').addEventListener('input',e=>{RK.forEach(k=>S.r[k]=$(RID[k]).value);S.r.incM=$('rIncM').checked;S.r.incW=$('rIncW').checked;S.r.incL=$('rIncL').checked;renderToc();if($('rPrevBox').open)$('rPrev').innerHTML=reportHTML();save()});
+$('rPrevBox').addEventListener('toggle',()=>{if($('rPrevBox').open)$('rPrev').innerHTML=reportHTML()});
+const fDt=v=>si()?Math.round(D(v))+' mm':v.toFixed(2)+' in';
+const fR=v=>si()?Math.round(D(v))+' mm/hr':v.toFixed(2)+' in/hr';
+const pct=x=>Math.round(x*100)+'%';
+const fmtDate=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${+m[3]} ${MONTH[+m[2]-1]} ${m[1]}`:v||''};
+// Builds the report once as blocks; the preview and the PDF both draw these.
+function report(){
+ const Y=MON.map((_,m)=>month(m)),peakP=Y.reduce((a,b)=>b.weekMin>a.weekMin?b:a,Y[0]),peak=Math.max(1,peakP.weekMin);
+ const so=SOIL[S.soil],usable=6*so.awc*.6,act=Y.filter(p=>p.k).length;
+ const galY=Y.reduce((a,p)=>a+p.gal,0),priceY=si()?V(galY)/1000*S.price:galY/1000*S.price;
+ const place=S.place||PRESETS[S.preset]?.n||'the local climate';
+ const site=S.r.site||S.addr||place, client=S.r.client||'you';
+ const sumA=S.zones.reduce((a,z)=>a+num(z.area,0),0);
+ const pz=peakP.zones, wet=pz.reduce((a,z)=>z.net>a.net?z:a,pz[0]||{net:0,need:0});
+ const book=S.wm!=='std', Is=[...new Set(Y.filter(p=>p.every).map(p=>p.every))].sort((a,b)=>a-b);
+ const grass=S.grass==='cool'?'cool-season':'warm-season', soilN={sand:'sandy',loam:'loam',clay:'clay'}[S.soil];
+ const B=[];
+ const h=(t,sub)=>B.push({h:t,sub}),pp=t=>B.push({p:t}),why=t=>B.push({why:t}),tb=(head,rows,w)=>B.push({table:{head,rows,w}}),ul=a=>B.push({ul:a}),kv=a=>B.push({kv:a});
+ // At a glance
+ h('At a glance');
+ kv([['Months of watering',String(act)],['Busiest month',`${MONTH[peakP.m]}, about ${Math.round(peak)} minutes a week`],['Water a year',fV(galY)],['Cost a year',`${si()?'':'$'}${Math.round(priceY).toLocaleString()} at the water price used`]]);
+ pp(book?`Your lawn is watered heavily and infrequently: each watering refills the soil, then the lawn is left to use it before the next one. In summer that means one watering every ${Is.length?Is.join(' to ')+' days':'week'}, early in the morning, split into short cycles so it soaks in. Through the rest of the year the controller is turned down month by month, and it is off in winter.`
+  :`Your lawn is watered deeply a few days a week, early in the morning, split into short cycles so it soaks in. The controller is turned down month by month through spring and autumn, and it is off in winter.`);
+ h('What we ask of you');
+ ul([S.rs==='yes'?'Leave the rain sensor connected: it skips watering after rain.':'Pause the controller for two days after heavy rain (about 1/2 in or 13 mm); a rain sensor would do this for you.',
+  'Change the seasonal adjustment (or the run times) at the start of each month, as in the schedule below.',
+  'Tell us about dry or soggy patches: we fix those by adjusting heads, not by watering the whole lawn more.',
+  'Watch the lawn: if footprints stay or the colour turns dull blue-grey, it needs water; if it stays soggy, it needs less.']);
+ // Steps
+ h('How we built your program','Each decision, and why we made it');
+ h('Step 1. Your site',null,1);
+ pp(`We planned for ${fA(S.size)} of ${grass} grass on ${soilN} soil at ${site}. For the weather we used long-term monthly averages for ${place}: how much water a lawn loses to the air, how much rain falls, and the average temperature.`);
+ tb(['Zone','Area','Sprinklers','Sun','Slope','Watering rate'],S.zones.map((z,i)=>{const t=TYPES[z.type]||TYPES.rotor;return [`${i+1}. ${z.name}`,fA(num(z.area,0)),t.n,{full:'Full sun',part:'Part shade',shade:'Mostly shade'}[z.sun],(SLOPE[z.slope]||SLOPE.flat).n,(z.rate>0?fR(z.rate)+' (measured)':fR(t.pr)+' (typical)')]}));
+ why('Each zone is a separate valve on the controller, so each can have its own run time. Sun, slope, sprinkler type and soil all change how much water a zone needs and how fast it can take it in, so we work zone by zone rather than giving the whole garden one setting.');
+ h('Step 2. How much water the lawn needs',null,1);
+ pp(`Grass loses water through its leaves and the soil surface. We start from the local reference figure for each month, take ${pct(KC[S.grass])} of it for ${grass} grass, and adjust each zone for sun (full sun 100%, part shade 75%, mostly shade 50%). We then subtract the useful part of normal rainfall (60% of it; the rest runs off or evaporates).`);
+ pp(`In ${MONTH[peakP.m]}, the busiest month, the sunniest zone uses about ${fDt(wet.need||0)} a week and rain supplies about ${fDt(peakP.rainW)}, leaving about ${fDt(wet.net||0)} a week for the sprinklers.`);
+ why('Giving the lawn what it actually uses is the biggest single saving. Anything more drains below the roots or runs off, and too much water harms a lawn as much as too little.');
+ h('Step 3. How often we water',null,1);
+ if(book){
+  pp(`Your ${soilN} soil holds about ${fDt(usable)} of water that grass can easily take up from the top 6 in (15 cm), where most of its roots are. Following The Lawn Guide by Philip Sharples (pp. 60–62), each watering refills that store, and we then wait until the lawn has used it before watering again: ${Is.length?'every '+Is.join(' to ')+' days in the growing season':'about once a week'}${Y.some(p=>p.n>1)?', or more often in the hottest weeks when the soil cannot hold a full week\'s water':''}.`);
+  why('Heavy, infrequent watering sends roots down to where the soil stays moist, so the lawn copes far better with heat and drought. Light, frequent watering keeps roots near the surface, builds thatch and encourages disease, and much of it evaporates the next day. A slightly dry surface between waterings also lets air into the soil. The Lawn Guide notes that most lawns manage about eight months a year without watering at all.');
+ }else{
+  pp(`Your ${soilN} soil holds about ${fDt(6*so.awc)} of water in the top 6 in (15 cm). We spread each week's water over a few days, each one refilling about half of that store.`);
+  why('Deep waterings a few days apart push roots down and avoid the shallow roots and disease that daily light watering causes, while keeping run times short enough for the soil to absorb.');
+ }
+ h('Step 4. How long each zone runs',null,1);
+ pp('Different sprinklers put water down at very different rates, and none covers the ground perfectly evenly, so we size each run time for the drier spots in the zone.');
+ tb(['Zone','Sprinklers','Puts down','Evenness',`Run per watering (${MON[peakP.m]})`],pz.map((z,i)=>[`${i+1}. ${z.name}`,(TYPES[z.type]||TYPES.rotor).n,fR(z.pr),pct(z.eff),z.n||z.monthly?`${Math.round(z.mins)} min`:'—']));
+ why('Rotors put water down slowly and need long run times; fixed spray heads put it down quickly and need short ones. Giving every zone the same minutes would flood some areas and leave others dry.');
+ h('Step 5. Cycle and soak',null,1);
+ pp(`${soilN[0].toUpperCase()+soilN.slice(1)} soil absorbs roughly ${fR(so.inf)} on the flat, less on slopes. Where sprinklers apply water faster than the soil takes it, we split each watering into cycles with a soak in between; the controller waters the other zones meanwhile, so no time is lost.${book?' Each watering also begins with a short, light cycle so the surface is moist and the rest soaks in evenly instead of running off (The Lawn Guide, p. 62).':''}`);
+ tb(['Zone','Sprinklers apply','Soil takes in','Cycles (busiest month)'],pz.map((z,i)=>[`${i+1}. ${z.name}`,fR(z.pr),fR(z.inf),z.n?`${z.cyc} × ${Math.round(z.per)} min`:'—']));
+ why('Water that runs off is wasted, and it leaves the high spots dry while puddling in the low ones. Shorter cycles let every bit of water soak in where it lands.');
+ h('Step 6. Time of day',null,1);
+ pp(`Watering starts early so it finishes by ${fT(parseInt(S.finish)*60+parseInt(S.finish.split(':')[1]))}; in the busiest month it starts at about ${fT(peakP.start)}.`);
+ why('Early morning has the least wind and evaporation, so more of the water reaches the roots, and the grass dries as the sun comes up. Watering in the evening leaves the leaves wet all night, which invites fungal disease.');
+ h('Step 7. Through the year',null,1);
+ pp(`A lawn's water use changes a great deal through the year, so the program changes with it: ${act} months of watering, the most in ${MONTH[peakP.m]}${Y.some(p=>p.status==='Winterized')?', and the system drained and off in the coldest months':''}. The seasonal adjustment below is the percentage to set on the controller each month, relative to the busiest month.`);
+ tb(['Month','Lawn','Watering','Adjust','Water'],Y.map(p=>[MONTH[p.m],p.status,p.n?p.head:p.monthly?'One deep watering':p.k?'Rain covers it':'None',p.weekMin?pct(p.weekMin/peak):'—',p.gal?fV(p.gal):'—']));
+ why('A summer schedule left running in spring and autumn is the most common cause of over-watering. Turning the program down as the weather cools saves water and keeps the lawn healthier.');
+ h('Step 8. Safeguards and checks',null,1);
+ const sg=[S.rs==='yes'?'Rain sensor: it stops the controller after rain, so the program never waters a wet lawn.':'No rain sensor: pause the controller after heavy rain. Adding one is inexpensive and saves water every year.',
+  `Before the busiest month, we recommend a catch-cup test on each zone to measure the real watering rate${S.zones.some(z=>z.rate>0)?' (already done for '+S.zones.filter(z=>z.rate>0).map(z=>z.name).join(', ')+')':''}.`,
+  'Once a month: check for broken, tilted or blocked heads and spray hitting paving.'];
+ if(/^uk/.test(S.preset||'')||/United Kingdom|England|Scotland|Wales|\bUK\b/.test(S.place))sg.push('In a dry summer, check for a hosepipe ban from your water company; bans usually cover sprinklers and irrigation systems too.');
+ if(Y.some(p=>p.status==='Winterized'))sg.push('Before the first hard frost the system is drained and switched off, so the pipes cannot freeze and split.');
+ ul(sg);
+ why('These checks keep the program accurate as the garden and the weather change, and catch faults before they show as brown patches.');
+ // Schedule per zone
+ if(S.r.incM){
+  h('Your month-by-month schedule','Run time per watering for each zone');
+  tb(['Month','When','Start',...S.zones.map((z,i)=>`${i+1}. ${z.name}`)],Y.map(p=>[MONTH[p.m],p.every?`Every ${p.every} days`:p.n?p.days.map(d=>DAYS[d]).join(' '):p.monthly?'Once':p.k?'Rain':'Off',p.run&&(p.n||p.monthly)?fT(p.start):'—',...p.zones.map(z=>z.monthly?`${Math.round(z.mins)} min`:z.n?`${z.cyc>1?z.cyc+' × '+Math.round(z.per):Math.round(z.mins)} min${z.topMins?' + '+Math.round(z.topMins)+' top-up':''}`:'—')]));
+  pp('"2 × 15 min" means two cycles of 15 minutes with a soak between them. "Every 9 days" uses the controller\'s interval mode.');
+ }
+ if(S.r.incW){
+  const w=weekPlan();
+  h(`This week (${MONTH[w.m]})`,(S.wk.past||S.wk.next)?`Adjusted for ${fDt(S.wk.past)} of rain last week and ${fDt(S.wk.next)} forecast`:'Using average rainfall for the month');
+  if(w.days&&w.days.length)tb(['Day',...S.zones.map((z,i)=>`${i+1}. ${z.name}`)],DAYS.filter((d,di)=>w.zones.some(z=>z.wd.includes(di))).map(d=>{const di=DAYS.indexOf(d);return [d,...w.zones.map(z=>z.wd.includes(di)?(z.topMins&&z.wd[1]===di?Math.round(z.topMins)+' min top-up':cell(z)):'—')]}));
+  else pp(!w.k&&!w.monthly?(w.status==='Winterized'?'No watering this week: the system is drained and off for winter.':'No watering this week: the grass is dormant.'):'No watering needed this week: rain covers it.');
+ }
+ if(S.r.incL&&bookOn()){
+  h('Lawn care through the year','From The Lawn Guide by Philip Sharples');
+  const col=m=>south()?(m+6)%12:m,when=code=>{const g=t=>MON.filter((_,i)=>code[col(i)]===t);const a=g('i'),b=g('p');if(code[0]==='n')return 'Any month, if needed';return (a.length?'Best: '+a.join(', '):'')+(b.length?(a.length?'; also ':'')+b.join(', '):'')};
+  tb(['Job','When','Why','With your sprinklers'],JOBS.map(j=>[j[0],when(j[1]),j[2],j[3]]),[22,30,80,50]);
+  const M=MOW[S.lt]||MOW.leisure;
+  pp(`Mowing heights for a ${({ornamental:'ornamental',leisure:'leisure or family',utility:'utility'})[S.lt]||'leisure'} lawn: ${M.s} mm in summer, ${M.w} mm in winter, ${M.f} in the growing season (The Lawn Guide, p. 50). Taller grass roots deeper, so it can go longer between waterings.`);
+ }
+ if((S.r.notes||'').trim()){h('Notes from your designer');pp(S.r.notes.trim())}
+ h('About these figures');
+ pp('Run times are worked out from typical sprinkler rates, soil water-holding values and long-term climate averages, so treat them as a well-founded starting point. Watch the lawn for the first few weeks: if it shows footprints or turns dull, add about 10%; if it stays soggy, take 10% off. We are happy to fine-tune the program with you.');
+ return B;
+}
+function renderToc(){
+ const L=['At a glance, and what we ask of you','How we built your program: eight steps, each with why','Your month-by-month schedule'].filter((_,i)=>i<2||S.r.incM);
+ if(S.r.incW)L.push("This week's timetable");if(S.r.incL&&bookOn())L.push('Lawn care through the year');if((S.r.notes||'').trim())L.push('Notes from your designer');
+ $('rToc').innerHTML=L.map(x=>`<li>${esc(x)}</li>`).join('');
+}
+function reportHTML(){
+ const B=report(),cover=`<h3 style="margin-top:0">Irrigation and lawn-care program</h3><p>${esc(S.r.client?'Prepared for '+S.r.client:'Prepared for your client')}${S.r.site||S.addr?' · '+esc(S.r.site||S.addr):''}${S.r.ref?' · Ref. '+esc(S.r.ref):''}<br>${esc(fmtDate(S.r.date||today()))} · Green Oasis Design${S.r.by?' · '+esc(S.r.by):''}</p>`;
+ return cover+B.map(b=>b.h?`<${b.sub===null?'h4':'h3'}>${esc(b.h)}</${b.sub===null?'h4':'h3'}>${b.sub?`<p class="note">${esc(b.sub)}</p>`:''}`:b.p?`<p>${esc(b.p)}</p>`:b.why?`<p class="why"><b>Why:</b> ${esc(b.why)}</p>`:b.ul?`<ul>${b.ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:b.kv?`<table>${b.kv.map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table>`:b.table?`<div class="scroll"><table><tr>${b.table.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${b.table.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`:'').join('');
+}
+function reportText(){
+ const B=report(),L=['IRRIGATION AND LAWN-CARE PROGRAM','Green Oasis Design'+(S.r.by?' · '+S.r.by:''),(S.r.client?'Prepared for '+S.r.client:'')+(S.r.site||S.addr?' · '+(S.r.site||S.addr):''),fmtDate(S.r.date||today()),''];
+ B.forEach(b=>{if(b.h)L.push('',b.sub===null?b.h:b.h.toUpperCase());if(b.sub)L.push(b.sub);if(b.p)L.push(b.p);if(b.why)L.push('Why: '+b.why);if(b.ul)b.ul.forEach(x=>L.push('• '+x));if(b.kv)b.kv.forEach(([k,v])=>L.push(k+': '+v));if(b.table){L.push(b.table.head.join(' | '));b.table.rows.forEach(r=>L.push(r.join(' | ')))}});
+ L.push('','© '+new Date().getFullYear()+' Green Oasis Design · Lionel Ely-Marius.');
+ return L.join('\n');
+}
+$('copyR').addEventListener('click',()=>copyFrom('copyR',reportText,'pdfMsg','Copy report text'));
+
+// PDF: jsPDF loads only when asked for
+const libs=['https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js'];
+let libP=null;
+const loadLibs=()=>libP||(libP=libs.reduce((pr,src)=>pr.then(()=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{libP=null;no(new Error('lib'))};document.head.appendChild(sc)})),Promise.resolve()));
+// Helvetica in PDFs only has Latin-1 plus a few signs: map the rest
+const W1=t=>String(t).replace(/[″]/g,' in').replace(/[′]/g,"'").replace(/[≈~]/g,'about ').replace(/[◦●○]/g,'-').replace(/[✓]/g,'').replace(/→/g,'to').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[^\x00-\xff–—‘’“”•…€™]/g,'');
+const LOGO=document.querySelector('.nav .logo img').src;
+function buildPdf(){
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),Wd=210,Ht=297,M=18,CW=Wd-2*M;
+ const INK=[17,22,18],MUTE=[94,102,93],GOLD=[203,175,123],STONE=[243,241,235],LINE=[226,223,215],IVORY=[250,250,248];
+ const B=report();
+ // cover
+ doc.setFillColor(...INK);doc.rect(0,0,Wd,Ht,'F');
+ doc.setFillColor(255,255,255);doc.rect(M,M,52,46,'F');
+ try{doc.addImage(LOGO,'JPEG',M+4,M+4,44,37.4)}catch{}
+ doc.setTextColor(...GOLD);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setCharSpace(1.2);doc.text('IRRIGATION AND LAWN-CARE PROGRAM',M,128);doc.setCharSpace(0);
+ doc.setTextColor(250,250,248);doc.setFontSize(30);
+ doc.text(doc.splitTextToSize(W1(S.r.client?'Watering plan for '+S.r.client:'Your lawn watering plan'),CW),M,142);
+ doc.setDrawColor(...GOLD);doc.setLineWidth(.4);doc.line(M,170,M+24,170);
+ doc.setFontSize(11);doc.setTextColor(200,205,198);
+ const cv=[['Site',S.r.site||S.addr||S.place||''],['Reference',S.r.ref],['Date',fmtDate(S.r.date||today())],['Prepared by',`Green Oasis Design${S.r.by?' · '+S.r.by:''}`]].filter(x=>x[1]);
+ let y=182;cv.forEach(([k,v])=>{doc.setTextColor(...GOLD);doc.setFontSize(8);doc.setCharSpace(.8);doc.text(k.toUpperCase(),M,y);doc.setCharSpace(0);doc.setTextColor(250,250,248);doc.setFontSize(12);const t=doc.splitTextToSize(W1(v),CW);doc.text(t,M,y+6);y+=12+6*(t.length-1)});
+ doc.setFontSize(9);doc.setTextColor(141,150,139);doc.text(W1(`${fA(S.size)} · ${S.zones.length} zone${S.zones.length>1?'s':''} · ${S.place||PRESETS[S.preset]?.n||''}`),M,Ht-M);
+ // body
+ doc.addPage();y=M+6;
+ const need=hh=>{if(y+hh>Ht-M-10){doc.addPage();y=M+6}};
+ const para=(t,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.size||10);doc.setTextColor(...(o.c||INK));const x=M+(o.x||0),L=doc.splitTextToSize(W1(t),CW-(o.x||0)),lh=(o.size||10)*.45;L.forEach(l=>{need(lh);doc.text(l,x,y);y+=lh});y+=o.after??2.5};
+ const table=(head,rows,w)=>{doc.autoTable({startY:y,head:[head.map(W1)],body:rows.map(r=>r.map(W1)),margin:{left:M,right:M,bottom:M+8},theme:'plain',
+   styles:{font:'helvetica',fontSize:8.5,cellPadding:{top:1.8,bottom:1.8,left:2,right:2},textColor:INK,lineColor:LINE,lineWidth:{bottom:.2},valign:'top'},
+   headStyles:{fillColor:INK,textColor:[250,250,248],fontStyle:'normal',fontSize:8},alternateRowStyles:{fillColor:STONE},
+   columnStyles:w?Object.fromEntries(w.map((x,i)=>[i,{cellWidth:x/w.reduce((a,b)=>a+b,0)*CW}])):{0:{fontStyle:'bold'}}});y=doc.lastAutoTable.finalY+5};
+ B.forEach(b=>{
+  if(b.h){
+   if(b.sub!==null){need(30);if(y>M+10)y+=4;doc.setFont('helvetica','normal');doc.setFontSize(18);doc.setTextColor(...INK);doc.text(W1(b.h),M,y+4);y+=8;
+    doc.setDrawColor(...GOLD);doc.setLineWidth(.4);doc.line(M,y,M+18,y);y+=5;if(b.sub)para(b.sub,{c:MUTE,size:9.5,after:3})}
+   else{need(22);y+=2;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...INK);doc.text(W1(b.h),M,y+2);y+=7}
+  }
+  if(b.p)para(b.p);
+  if(b.why){doc.setFont('helvetica','normal');doc.setFontSize(9.5);const L=doc.splitTextToSize(W1('Why: '+b.why),CW-8),hh=L.length*4.3+3.2;need(hh);doc.setFillColor(...STONE);doc.rect(M,y-3.5,CW,hh,'F');doc.setFillColor(...GOLD);doc.rect(M,y-3.5,1,hh,'F');doc.setTextColor(...INK);L.forEach((l,i)=>{if(i===0){doc.setFont('helvetica','bold');doc.text('Why:',M+5,y);doc.setFont('helvetica','normal');doc.text(l.slice(5),M+6.5+doc.getTextWidth('Why:'),y)}else doc.text(l,M+5,y);y+=4.3});y+=4}
+  if(b.ul)b.ul.forEach(x=>{doc.setFontSize(10);doc.setTextColor(...GOLD);need(5);doc.text('•',M+1,y);para(x,{x:5,after:1.5})});
+  if(b.kv){need(30);const cw=CW/2;b.kv.forEach(([k,v],i)=>{const cx=M+(i%2)*cw,cy=y+Math.floor(i/2)*17;doc.setFontSize(8);doc.setTextColor(...MUTE);doc.setCharSpace(.6);doc.text(W1(k.toUpperCase()),cx,cy);doc.setCharSpace(0);doc.setFontSize(15);doc.setTextColor(...INK);doc.text(doc.splitTextToSize(W1(v),cw-4)[0],cx,cy+7)});y+=Math.ceil(b.kv.length/2)*17+2}
+  if(b.table)table(b.table.head,b.table.rows,b.table.w);
+ });
+ para('© '+new Date().getFullYear()+' Green Oasis Design · Lionel Ely-Marius. All rights reserved. Lawn-care guidance is summarised from The Lawn Guide by Philip Sharples (S & H Publishing), which remains the author\'s copyright.',{c:MUTE,size:8});
+ // footers
+ const n=doc.getNumberOfPages();
+ for(let i=2;i<=n;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(M,Ht-12,Wd-M,Ht-12);doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.setCharSpace(.8);doc.text('GREEN OASIS DESIGN',M,Ht-7.5);doc.setCharSpace(0);doc.text(W1([S.r.client,S.r.ref].filter(Boolean).join(' · ')),Wd/2,Ht-7.5,{align:'center'});doc.text(`${i-1} / ${n-1}`,Wd-M,Ht-7.5,{align:'right'})}
+ doc.setProperties({title:W1('Watering plan'+(S.r.client?' for '+S.r.client:'')),author:'Green Oasis Design',creator:'Green Oasis Design lawn watering planner'});
+ return doc;
+}
+$('mkPdf').addEventListener('click',async()=>{
+ const b=$('mkPdf'),msg=$('pdfMsg');
+ const dl=window.claude?.use?await claude.use('downloads'):null;
+ if(!dl){msg.textContent='Saving files isn\'t available in this view. Use Copy report text, or open the planner from your own Claude account.';return}
+ b.disabled=true;b.textContent='Creating PDF…';msg.textContent='';
+ try{
+  await loadLibs();
+  const doc=buildPdf(),name=`Watering plan${S.r.client?' - '+S.r.client.replace(/[\\/:*?"<>|]+/g,''):''}${S.r.ref?' - '+S.r.ref.replace(/[\\/:*?"<>|]+/g,''):''}.pdf`;
+  try{await dl.save({filename:name,data:doc.output('blob')})}
+  catch(e){if(e&&/declin|cancel|denied|abort/i.test(String(e.code||e.name||e.message)))throw e;await dl.save({filename:name,data:new Uint8Array(doc.output('arraybuffer'))})}
+  msg.textContent=`Saved “${name}”. ${doc.getNumberOfPages()} pages.`;
+ }catch(e){msg.textContent=e?.message==='lib'?'The PDF tool couldn\'t load. Check the connection and try again.':/declin|cancel|denied|abort/i.test(String(e?.code||e?.name||e?.message))?'Saving was cancelled.':'The PDF couldn\'t be saved. Try again, or use Copy report text.'}
+ finally{b.disabled=false;b.textContent='Create PDF report'}
+});
+
+// ---------- saving ----------
+function save(){
+ if(!loaded)return;
+ try{localStorage.setItem('yearly-water-plan',JSON.stringify(S))}catch{}
+ if(!docRef)return;
+ clearTimeout(timer);timer=setTimeout(()=>docRef.set({plan:JSON.stringify(S)}).then(()=>$('saved').textContent='Saved to your account.').catch(()=>$('saved').textContent='Saved on this device.'),800);
+}
+const merge=o=>{if(!(o&&Array.isArray(o.zones)&&o.clim&&ok12(o.clim.eto)))return null;const e=example();return {...e,...o,wk:{...e.wk,...(o.wk||{})},r:{...e.r,...(o.r||{})}}};
+try{const l=merge(JSON.parse(localStorage.getItem('yearly-water-plan')||'null'));if(l)S=l}catch{}
+fillTop();loaded=true;render();
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  const ref=d.doc('data/users/'+id+'/yearly');
+  const snap=await ref.get();docRef=ref;
+  if(snap.exists){try{const o=merge(JSON.parse(snap.data().plan));if(o){S=o;fillTop();render();$('saved').textContent='Loaded from your account.'}}catch{}}
+ }catch{}
+})();
+/* nav: scroll to section, mark the one in view */
+document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',e=>{const t=document.getElementById(a.hash.slice(1));if(t){e.preventDefault();t.scrollIntoView({block:'start'});t.focus({preventScroll:true})}}));
+if('IntersectionObserver' in window){const L=[...document.querySelectorAll('.links a')];const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){L.forEach(a=>a.setAttribute('aria-current',a.hash==='#'+en.target.id))}})},{rootMargin:'-80px 0px -60% 0px'});L.forEach(a=>{const t=document.getElementById(a.hash.slice(1));if(t)io.observe(t)})}
+$('year').addEventListener('click',e=>{const a=e.target.closest('a.mo');if(!a)return;const t=document.getElementById(a.hash.slice(1));if(t){e.preventDefault();t.scrollIntoView({block:'start'});t.focus({preventScroll:true})}});
+
+}
+
+</script>
+</body>
+</html>
