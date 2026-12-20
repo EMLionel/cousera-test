@@ -7,29 +7,30 @@
 <meta name="author" content="Green Oasis Design, Lionel Ely-Marius">
 <meta name="claude:search" content="A Green Oasis Design lawn sprinkler planner that turns your zones, soil, sun, climate and rainfall into an efficient irrigation controller program. You enter each zone's sprinkler type and conditions and it computes weekly water need, watering days, run times, cycle-and-soak splits and start times. It looks like a green weekly timetable with zone bars, a seasonal adjustment chart and a copyable controller program. Also called an irrigation scheduler or watering calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=DM+Sans:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1a12);--ink:light-dark(#10201a,#e8f1ea);--mute:light-dark(#4d6157,#a8bcb0);
---lawn:light-dark(#1f5f2e,#173f22);--lawn2:light-dark(#e9f3eb,#14271a);--line:light-dark(#cfe0d3,#2a4232);
---water:light-dark(#0a74c9,#4fb0ff);--waterbg:light-dark(#e3f1fc,#0f2a40);--warn:light-dark(#a33a00,#ffb27a);--card:light-dark(#ffffff,#112018)}
+--bg:light-dark(#fafaf8,#111612);--ink:light-dark(#111612,#fafaf8);--mute:light-dark(#5e665d,#a3aba1);
+--hdr:light-dark(#111612,#0b0f0c);--gold:#cbaf7b;--gold2:#dccaa7;
+--lawn:light-dark(#2d4a2b,#9cc29a);--lawn2:light-dark(#f3f1eb,#1b211c);--line:light-dark(#e2dfd7,#2c332d);
+--water:light-dark(#4f6f52,#a9c7a3);--waterbg:light-dark(#eef1ea,#1d261e);--warn:light-dark(#9a3b12,#f0b48a);--card:light-dark(#ffffff,#171d18);--frost:light-dark(#ebe8e0,#20262a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Urbanist,"Plus Jakarta Sans",sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}h3{font-size:18px}
 .band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
-header{background:var(--lawn);color:#fff}
-.brand{font:600 15px/1.2 Archivo,Inter,sans-serif;color:#d5eadb;margin-bottom:10px;display:flex;align-items:center;gap:10px}.brand img{height:64px;width:auto;background:#fff;border-radius:10px;padding:6px 10px;display:block}
-header p{margin:8px 0 0;color:#d5eadb;max-width:62ch}
+header{background:var(--hdr);color:#fff}
+.brand{font:600 15px/1.2 Urbanist,"Plus Jakarta Sans",sans-serif;color:#b4bbb1;margin-bottom:10px;display:flex;align-items:center;gap:10px}.brand img{height:64px;width:auto;background:#fff;border-radius:10px;padding:6px 10px;display:block}
+header p{margin:8px 0 0;color:#b4bbb1;max-width:62ch}
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:stretch}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 .week{background:var(--card);color:var(--ink);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day{display:flex;flex-direction:column;gap:4px;min-height:190px;border-radius:8px;padding:6px;background:var(--lawn2)}
 .day.off{background:repeating-linear-gradient(135deg,var(--lawn2) 0 6px,transparent 6px 12px)}
-.day b{font-size:13px;font-family:Archivo,sans-serif}
+.day b{font-size:13px;font-family:Urbanist,sans-serif}
 .day small{font-size:13px;color:var(--mute)}
 .chip{font-size:13px;line-height:1.25;border-radius:6px;padding:4px 5px;background:var(--water);color:#fff;overflow-wrap:anywhere}
 :root[data-theme=dark] .chip{color:#04121f}
@@ -37,15 +38,15 @@ header p{margin:8px 0 0;color:#d5eadb;max-width:62ch}
 .chip i{font-style:normal;opacity:.85;display:block}
 @media(max-width:600px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day b{width:40px}.day.off{display:none}.chip{overflow-wrap:normal}}
 .sum{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:18px;display:grid;gap:14px;align-content:start}
-.big{font:700 clamp(36px,5vw,52px)/1 Archivo,sans-serif}
-.sum span{display:block;color:#d5eadb;font-size:14px}
+.big{font:300 clamp(36px,5vw,52px)/1 Urbanist,sans-serif}
+.sum span{display:block;color:#b4bbb1;font-size:14px}
 .sum .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.sum .w{color:#ffd6b8;font-size:14px}
+.sum .w{color:#cbaf7b;font-size:14px}
 main .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 @media(max-width:860px){main .grid{grid-template-columns:minmax(0,1fr)}}
 fieldset{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
-input,select,button{font:16px Inter,system-ui,sans-serif;color:var(--ink)}
+input,select,button{font:16px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
 input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--lawn);background:var(--lawn);color:#fff;font-weight:600;cursor:pointer}
@@ -71,7 +72,23 @@ pre{background:var(--lawn2);border-radius:10px;padding:14px;font-size:14px;white
 .tip ul{margin:6px 0 0;padding-left:20px}
 .note{font-size:13px;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
-footer{background:var(--lawn);color:#d5eadb;font-size:14px}
+footer{background:var(--hdr);color:#b4bbb1;font-size:14px}
+
+/* Green Oasis Design website style: Urbanist / Plus Jakarta Sans / DM Sans, ivory and near-black, gold accent, square controls */
+h1{font-weight:300;letter-spacing:.01em}h2{font-weight:400;letter-spacing:-.01em}h3{font-weight:500}
+h2::after{content:"";display:block;width:32px;height:1px;background:var(--gold);margin-top:12px}
+input,select,button,.days label,td input{border-radius:0}
+button{background:var(--gold);border-color:var(--gold);color:#000;font-family:"DM Sans",sans-serif;font-weight:500;letter-spacing:.02em}
+button:hover{background:var(--gold2);border-color:var(--gold2)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+button.ghost:hover{background:var(--lawn2)}
+.days label:has(input:checked){background:var(--gold);border-color:var(--gold);color:#000}
+input:focus-visible,select:focus-visible,button:focus-visible,.days label:has(input:focus-visible){outline-color:var(--gold)}
+.brand img{border-radius:0}
+.mo.now b{color:var(--bg)}
+.sum{border-color:rgba(203,175,123,.35);border-radius:0}
+.sum .w{color:var(--gold)}
+footer a,header a{color:var(--gold)}
 </style>
 </head>
 <body>
