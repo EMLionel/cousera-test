@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year-round watering program</title>
-<meta name="claude:search" content="A lawn irrigation planner that builds a full-year, month-by-month sprinkler program from lawn size, address and the sprinkler system used. Enter the address to estimate local climate, describe the zones, sprinkler heads and controller, and get days per week, run times, cycle-and-soak, start times, seasonal adjust percentages, water use and seasonal tasks for every month. Looks like a green yearly bar chart above twelve month cards and a copyable program. Also called an annual irrigation schedule or sprinkler calendar.">
+<meta name="claude:search" content="A lawn irrigation and lawn-care planner by Green Oasis Design that builds a full-year, month-by-month sprinkler program from lawn size, address and the sprinkler system used, following The Lawn Guide by Philip Sharples. It gives heavy, infrequent watering intervals, run times, cycle-and-soak, start times, mowing heights, the book’s monthly jobs, and a table of what to do when and why. Looks like a green yearly bar chart, month cards and a job-by-month grid. Also called an annual irrigation schedule or lawn maintenance calendar.">
+<meta name="author" content="Green Oasis Design, Lionel Ely-Marius">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +22,7 @@ h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px);margin-b
 .band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
 header.top{background:var(--lawn);color:#fff}
+.brand{font:600 15px/1.2 Archivo,Inter,sans-serif;color:#d5eadb;margin-bottom:10px;display:flex;align-items:center;gap:10px}.brand img{height:40px;width:auto}
 header.top p{margin:8px 0 0;color:#d5eadb;max-width:66ch}
 .hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;margin-top:22px}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -74,6 +76,11 @@ td input{min-height:36px;padding:4px 6px;width:72px;text-align:right}
 .card li{display:flex;justify-content:space-between;gap:8px}
 .card li span:last-child{font-weight:600;text-align:right}
 .card .task{font-size:14px;background:var(--lawn2);border-radius:8px;padding:8px 10px}
+.bk summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}.bk ul{display:block}.bk li{display:list-item;margin-left:18px;font-size:14px}.bk small{color:var(--mute);font-size:13px}
+.yr th,.yr td{text-align:center;padding:6px 4px;min-width:34px}.yr th:first-child,.yr td:first-child{text-align:left;min-width:110px}
+.yr td.i{color:var(--lawn);font-size:18px}.yr td.p{color:var(--water)}.yr td.n{color:var(--mute)}.yr .now{background:var(--lawn2)}
+:root[data-theme=dark] .yr td.i{color:#7fd68f}
+.why td,.why th{white-space:normal;text-align:left;vertical-align:top;padding:10px 8px}.why td:first-child{font-weight:600}.why td:nth-child(2){min-width:9em}.why td:nth-child(3){min-width:18em}.why td:nth-child(4){min-width:14em}
 .facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
 .facts b{color:var(--ink)}
 pre{background:var(--lawn2);border-radius:10px;padding:14px;font-size:14px;white-space:pre;overflow-x:auto;max-height:480px}
@@ -84,6 +91,7 @@ footer{background:var(--lawn);color:#d5eadb;font-size:14px}
 <body>
 <header class="band top">
  <div class="in">
+  <div class="brand" id="brand">Green Oasis Design</div>
   <h1>Year-round watering program</h1>
   <p>Enter your lawn size, address and sprinkler system. You get a program for every month of the year: which days, how long each zone runs, when to start, and what to do to the system that month.</p>
   <div class="hero">
@@ -117,6 +125,13 @@ footer{background:var(--lawn);color:#d5eadb;font-size:14px}
     <div class="scroll"><table id="clim"></table></div>
    </details>
 
+   <h2 style="margin-top:28px">Lawn care</h2>
+   <fieldset>
+    <label>Watering method<select id="wm"><option value="book">Heavy, every 7–10 days (The Lawn Guide)</option><option value="std">Deep, spread through the week</option></select></label>
+    <label>Lawn type (for mowing)<select id="lt"><option value="ornamental">Ornamental (fine, low cut)</option><option value="leisure" selected>Leisure (family lawn)</option><option value="utility">Utility (hard-wearing)</option></select></label>
+    <label>The Lawn Guide's monthly jobs<select id="cal"><option value="auto">Show for cool-season lawns</option><option value="on">Always show</option><option value="off">Hide</option></select></label>
+   </fieldset>
+
    <h2 style="margin-top:28px">Sprinkler system</h2>
    <fieldset>
     <label>Controller<select id="ctrl"><option value="basic">Standard timer</option><option value="smart">Smart / weather-based</option></select></label>
@@ -145,7 +160,7 @@ footer{background:var(--lawn);color:#d5eadb;font-size:14px}
    <div class="acts"><button id="copy" class="ghost" type="button">Copy program</button><span class="note" id="copied"></span></div>
    <pre id="prog"></pre>
    <h3 style="margin:24px 0 8px">How it's worked out</h3>
-   <p class="note" style="font-size:14px">Each month: lawn water use = reference evapotranspiration × grass factor × sun, less 60% of normal rain. Watering days are set so each session refills about half of the water a 6 in root zone holds in your soil, so roots grow deep. Minutes come from each head type's typical rate and evenness. Where heads put water down faster than the soil takes it, the run is split into cycles. Grass dormant in the cold gets no program, and lines are winterized where it freezes.</p>
+   <p class="note" style="font-size:14px">Each month: lawn water use = reference evapotranspiration × grass factor × sun, less 60% of normal rain. With The Lawn Guide's method (pp. 60–62), each watering refills the soil in a 6 in root zone, every 7–10 days, starting with a light wetting so the water soaks in; a light top-up is added only when the soil can't hold a week's water. The other method refills about half the root zone, a few days apart. Minutes come from each head type's typical rate and evenness. Where heads put water down faster than the soil takes it, the run is split into cycles. Grass dormant in the cold gets no program, and lines are winterized where it freezes.</p>
   </section>
  </div>
 </main>
@@ -156,7 +171,16 @@ footer{background:var(--lawn);color:#d5eadb;font-size:14px}
   <div class="cards" id="cards"></div>
  </div>
 </section>
-<footer class="band"><div class="in">Climate figures are long-term averages (about), estimated by Claude from the address or taken from the preset, so check them against a local source if you can. Watch the lawn: if it shows footprints or turns dull blue-grey, add 10%; if it's soggy, take 10% off.</div></footer>
+<section class="band" id="why">
+ <div class="in">
+  <h2>What to do, when, and why</h2>
+  <p class="note" style="margin-top:-6px;max-width:70ch">From The Lawn Guide by Philip Sharples (Table 7, “The maintenance year”, and the chapters on watering, feeding, aeration, scarification and top dressing), reworded briefly. Timed for UK and northern European lawns<span id="whyShift"></span>.</p>
+  <div class="scroll"><table id="yr" class="yr"></table></div>
+  <p class="note">● best time &nbsp; ○ possible &nbsp; · if needed. “For your sprinklers” applies the book’s advice to an automatic system.</p>
+  <div class="scroll" style="margin-top:20px"><table id="whyT" class="stack why"></table></div>
+ </div>
+</section>
+<footer class="band"><div class="in"><p style="margin:0 0 8px;color:#fff;font-weight:600">© 2026 Green Oasis Design · Lionel Ely-Marius. All rights reserved.</p><p style="margin:0 0 8px">Lawn-care guidance is summarised from The Lawn Guide by Philip Sharples (S &amp; H Publishing), which remains the author’s copyright.</p>Climate figures are long-term averages (about), estimated by Claude from the address or taken from the preset, so check them against a local source if you can. Watch the lawn: if it shows footprints or turns dull blue-grey, add 10%; if it's soggy, take 10% off.</div></footer>
 
 <script>
 {
@@ -183,9 +207,53 @@ const SOIL={sand:{awc:.06,inf:1,dep:.4},loam:{awc:.15,inf:.5,dep:.2},clay:{awc:.
 const SUN={full:1,part:.75,shade:.5};
 const KC={cool:.8,warm:.6};
 
+// The Lawn Guide (Philip Sharples): mowing heights, Table 9 (p. 50)
+const MOW={ornamental:{s:'5–10',w:'12–18',f:'every 2–3 days'},leisure:{s:'15–20',w:'20–25',f:'every 3–4 days'},utility:{s:'25',w:'25+',f:'every 6–7 days'}};
+// mowing phase per month in the book's calendar (pp. 29–45)
+const MPH=['winter','winter','start','lower','lower','summer','summer','summer','raise','winterset','growth','winter'];
+// The Lawn Guide's monthly jobs, reworded briefly, UK months (pp. 29–45)
+const BOOK=[
+ [['Service the mower and tools; oil moving parts, clean off old grass (unplugged).',29],['Set the lawn edges with an edging iron or shears.',29],['Clear debris; pick out weeds by hand when you inspect the lawn.',29],['Watch for disease, especially Fusarium patch.',29],['Repair hollows: lift the turf and add soil, or lightly dress the dip and brush it in.',29],['Soak dog-urine patches heavily, as soon as possible.',29],['Keep off the lawn when it is frosty.',29]],
+ [['Brush off worm casts with a stiff broom once the surface is dry.',31],['Rake out dead growth with a spring-tine rake.',31],['Finish any big turfing jobs in good weather, on fairly dry soil.',31],['Watch for disease; keep off frost (it causes frost burn).',31],['Soak dog-urine patches heavily.',31]],
+ [['If the soil has warmed, start mowing at a high cut, just tipping the grass.',33],['Late in the month, prepare for over-sowing: rake small lawns, lightly scarify large ones.',33],['Hand-pick germinating weeds (a daisy grubber helps).',33],['Watch for disease; keep off frost; set the edges.',33]],
+ [['Dig out coarse grass, fill with topsoil, firm and over-sow.',34],['Treat moss with lawn sand, water it in, then rake out the dead moss.',34],['Apply a selective lawn weed-killer (never glyphosate); follow the label.',34],['Mid-month, feed with a lawn fertiliser (avoid over 36% nitrogen) and water it in thoroughly.',34]],
+ [['Keep mowing and slowly lower the cut to summer height.',36],['A second selective weed-killer if stubborn weeds remain.',36],['Watering may be needed: watch the forecast.',36],['Second lawn sand if moss persists; water it in, rake out dead moss.',36],['Aerate if drainage, compaction or thatch is a problem.',36],['Check for disease, especially after an April nitrogen feed.',36]],
+ [['Summer height of cut should now be set; check and adjust the mower blades.',37],['Ornamental lawns: a light top-dressing of topsoil keeps the surface true.',37],['In dry spells, water heavily and infrequently.',37],['If thatch is a problem, scarify lightly and water afterwards.',37],['Trim edges; keep hand-weeding.',37]],
+ [['If the lawn is weak and thin, a very light low-nitrogen feed (10% N or less; tomato or rose feed works).',38],['In dry spells, water heavily and infrequently.',38],['Trim edges; pull 5–10 weeds every time you mow.',38],['Prick the surface lightly with a hand fork: water drains in faster and thatch breaks down.',38]],
+ [['In dry spells, water heavily and infrequently.',39],['If the lawn is uneven, a light top-dressing brushed well in.',39],['Trim edges; hand-weed.',39],['Look the lawn over mid-month to decide whether it needs an autumn feed.',66]],
+ [['Towards month end, start raising the cut to winter height.',40],['In dry spells, water heavily and infrequently.',40],['Best month for moss: lawn sand, water it in, rake out the dead moss.',40],['If drainage is poor, aerate at the end of the month.',40],['Brush off worm casts when dry; trim edges; weed; watch for disease.',40]],
+ [['By month end, have the mower at winter height.',42],['In dry spells, water heavily and infrequently.',42],['Rake out dead moss; aerate now if you missed September.',42],['Lay turf or seed worn patches now.',42],['Clear leaves; brush the lawn twice this month before mowing.',43],['An iron-based feed for winter colour; no strong fertiliser (it invites disease).',43]],
+ [['Mow only if the grass is growing.',44],['Service the equipment and store it somewhere dry for winter.',44],['Clear debris; keep off frost; watch for disease.',44],['Turf can still be laid.',44]],
+ [['Read the guide and plan next year.',45],['Note where shade holds the lawn back and improve the light if you can.',45],['Maintain equipment; clear debris; keep off frost; watch for disease.',45],['If the soil is not too wet, aerate lightly with a fork or solid tines for winter drainage.',45]]];
+// Table 7 (p. 27): i = ideal, p = possible, n = if needed, . = not done; Jan..Dec
+const JOBS=[
+ ['Mow','.piiiiiiiii.','Mow by growth, not by date. A higher cut makes a stronger plant: even 1 mm more lets it photosynthesise better and root deeper. Raise the cut for winter so roots go deep and the lawn copes with wear and shade. Mow when the grass is dry for a clean cut.','Taller grass roots deeper, so it can go longer between waterings. Mow before watering, not straight after.','26, 33–40, 50'],
+ ['Water','..piiiiiipp.','The aim is to refill the soil, not wet the leaves. Heavy, infrequent watering pushes roots deep, resists drought and discourages disease. Light, frequent watering keeps roots shallow, builds thatch and is lost to the air the next day. A slightly dry surface lets air in and drives roots down. Most lawns manage about 8 months a year without watering.','Water at the first signs of drought (dull or bluish tint, footprints that stay). Refill every 7–10 days; dry soil sheds water, so wet it lightly first, then apply the rest. A hot, dry, windy week can take 25 mm or more out of the soil.','26, 60–62'],
+ ['Feed','...ipp.pi...','Spring and early autumn are when roots and shoots grow most, so feeding then gives colour, density and fast recovery from wear. Too early in spring invites disease and the grass can’t use it. Too much nitrogen builds thatch, weakens wear tolerance and brings disease. Sandy soils need 2–4 light feeds a year, others 1–2; fine fescues need very little.','Water every feed in straight away: water carries the granules into the soil and turns them into food the grass can take up. If the soil is hard and dry, water before feeding too.','26, 34, 38, 43, 60, 65–68, 70'],
+ ['Aerate','.ppippppipp.','Feet and mowers squash soil pores, leaving no room or oxygen for roots and a surface that stays wet. Aerating lets water drain in, air in and bad gases out, deepens roots for drought resistance and speeds thatch breakdown. Spring and autumn are usual; summer helps because the soil’s oxygen demand is high; winter work improves drainage and lets the soil warm faster in spring. Only hollow tines or a lifting fork relieve compaction.','More of your water soaks in instead of running off. Aerate when the soil is dryish but soft enough for the tines, so hold off watering for a day or two if it’s soggy.','26, 36, 38, 40, 45, 72–75'],
+ ['Scarify','...pi...i...','Removes thatch. 5–10 mm of thatch is good: it holds moisture and cushions the lawn. More than that harbours pests and disease, traps feed, keeps roots shallow and lowers drought tolerance. Lightly in late spring to clear winter debris; heavily in autumn. The grass must be growing strongly; feed lightly 1–2 weeks before.','Thick thatch stops water reaching the soil. Water well afterwards: scarifying is damaging and recovery depends on it.','27, 37, 77–79'],
+ ['Top-dress','...pippipp..','Smooths bumps and hollows, dilutes thatch and gives an even cut. A sandy dressing improves drainage; a finer, loamy one helps a drought-prone lawn hold water. Apply after aerating or scarifying so it keys into the holes, in dry weather with no heavy rain due for 2–3 days.','Keep the sprinklers off for 2–3 days afterwards so the dressing stays dry enough to work in (following the book’s dry-weather advice).','27, 37, 39, 81–82'],
+ ['Weed control','..iiippiii..','A dense lawn is the best defence: it shades weed seeds so they can’t germinate. Hand-weed every time you mow; use a selective lawn weed-killer in spring if needed, never glyphosate, which kills grass too.','A well-watered, dense lawn leaves fewer gaps for weeds.','27, 33–38'],
+ ['Disease control','nnnnnnnnnnnn','Disease can strike any month. The best defence is steady, correct care: nitrogen at the right time and dose, top dressing of the right pH, and correct irrigation. Shade, humidity and soil pH also play a part; watch especially for Fusarium patch in winter.','Over-watering and light, frequent watering both encourage disease. Water early in the day, deeply and only when needed.','27, 29, 36'],
+ ['Moss control','...i....i...','Autumn is the most effective time (September is best), spring also works. Lawn sand’s iron kills the moss and its small amount of nitrogen feeds the grass. Wait until the moss is fully dead before raking it out.','Water the lawn sand in after applying it.','28, 34, 36, 40'],
+ ['Seed (over-sow)','..pii..pipp.','Mowing stops grass from seeding itself and each plant has a limited life, so the lawn needs fresh seed now and then. Spring and autumn renovation work best: moisture and warmth make shoot and root growth peak.','From late spring to autumn, water straight after sowing and keep young grass watered all summer or it dries out and dies.','28, 33, 34'],
+ ['Lay turf','.ppiipppipp.','Same seasons as seeding. Do soil work when the ground is fairly dry.','Water new turf immediately after laying, from late spring to autumn.','28, 31, 42, 44'],
+ ['Worm casts','.p......pp..','Brush casts off with a stiff broom once the surface is dry. Brushing them wet smears soil into the lawn.','Brush on a dry morning, before a watering day.','31, 40, 42'],
+ ['Keep off frost','pp.......ppp','Walking on frozen grass crushes the leaf cells and leaves blackened footprints (frost burn). The grass recovers, but avoid it.','No watering in frost; this is when the system is off.','29, 31, 44, 45'],
+ ['Dog-urine patches','pp.........p','Dormant winter grass can’t grow out of urine scorch.','Soak the patch heavily, as soon as possible after it happens.','29, 31']];
+const south=()=>S.clim.temp[6]<S.clim.temp[0];
+const bookOn=()=>S.cal==='on'||(S.cal!=='off'&&S.grass==='cool');
+const bm=m=>south()?(m+6)%12:m; // book month for this calendar month
+function mowLine(p){
+ const L=MOW[S.lt]||MOW.leisure,u=v=>si()?v+' mm':v+' mm (about '+v.replace(/\d+/g,d=>(d/25.4).toFixed(1))+' in)';
+ if(p.status==='Winterized'||p.status==='Dormant')return 'No mowing; keep off frozen grass.';
+ const ph=bookOn()?MPH[bm(p.m)]:(p.k===1?'summer':'growth');
+ return {winter:`Only if growing, at winter height ${u(L.w)}.`,start:`If growing, start at a high cut, just tipping the grass.`,lower:`As growth dictates, lowering gradually towards ${u(L.s)}.`,summer:`${L.f[0].toUpperCase()+L.f.slice(1)} at summer height ${u(L.s)}.`,raise:`${L.f[0].toUpperCase()+L.f.slice(1)}; from month end raise towards ${u(L.w)}.`,winterset:`As growth dictates; winter height ${u(L.w)} by month end.`,growth:`Only if growing, at ${u(L.w)}.`}[ph];
+}
+
 const example=()=>({units:'us',size:5000,grass:'cool',soil:'loam',addr:'',preset:'midwest',place:'',summary:'',restr:'',
  clim:{eto:PRESETS.midwest.eto.slice(),rain:PRESETS.midwest.rain.slice(),temp:PRESETS.midwest.temp.slice()},
- ctrl:'basic',cs:'yes',starts:3,rs:'yes',finish:'07:00',price:6,days:[0,2,4,5],
+ wm:'book',lt:'leisure',cal:'auto',ctrl:'basic',cs:'yes',starts:3,rs:'yes',finish:'07:00',price:6,days:[0,2,4,5],
  zones:[{name:'Front lawn',type:'rotor',area:2000,sun:'full'},{name:'Back lawn',type:'rotor',area:2400,sun:'part'},{name:'Side strip',type:'spray',area:600,sun:'full'}]});
 
 let S=example(), docRef=null, timer=null, loaded=false;
@@ -227,31 +295,47 @@ function month(m){
  let status=k===1?'Active':k?'Slowing / waking':'Dormant';
  if(!k&&freeze)status='Winterized';
  const rainW=c.rain[m]/wk*.6;
+ const book=S.wm!=='std',usable=6*so.awc*.6;
+ let I=7;
+ if(book){const lim=S.zones.map(z=>Math.max(0,c.eto[m]/wk*KC[S.grass]*k*SUN[z.sun]-rainW)).filter(x=>x>=.08).map(x=>Math.max(7,Math.min(10,Math.floor(usable/(x/7)))));if(lim.length)I=Math.min(...lim)}
  const zones=S.zones.map(z=>{
   const ty=TYPES[z.type]||TYPES.rotor,pr=ty.pr;
   const need=c.eto[m]/wk*KC[S.grass]*k*SUN[z.sun];
   const net=Math.max(0,need-rainW);
   let n=net<.08?0:Math.min(allowed.length,Math.max(1,Math.ceil(net/maxPer-.001)));
-  let per=n?net/n/ty.eff:0,mins=per/pr*60;
+  let per=n?net/n/ty.eff:0,mins=per/pr*60,topMins=0,top=0,dN=n;
+  if(book){ // The Lawn Guide pp. 60–62: refill the soil, heavy every 7–10 days, light top-up only if needed
+   n=net<.08?0:1;dN=n;let deep=n?Math.min(usable,net/7*I):0;
+   if(n&&I===7&&net>usable){
+    if(net-usable<=usable*.5){top=net-usable;n=2} // light top-up a few days later
+    else{dN=n=Math.min(allowed.length,Math.ceil(net/usable-.001));deep=net/dN} // soil too shallow for a week: several heavy refills
+   }
+   per=deep/ty.eff;mins=per/pr*60;topMins=top/ty.eff/pr*60;
+  }
   let monthly=false;
   if(!k&&!freeze&&c.rain[m]<1){monthly=true;per=.5/ty.eff;mins=per/pr*60;n=0} // dormant & dry: one soak a month
   let cyc=1;
   if(pr>so.inf&&mins>0){const maxC=Math.max(3,so.dep/pr*60);cyc=Math.min(4,Math.ceil(mins/maxC))}
+  if(book&&mins>0&&!monthly)cyc=Math.max(cyc,2); // light wetting first, then the bulk (p. 62)
   if(S.cs==='no')cyc=Math.min(cyc,S.starts);
   const area=num(z.area,0);
-  const galW=monthly?per*area*.623/wk:per*n*area*.623;
-  return {...z,need,net,n,mins,cyc,per:mins/cyc,monthly,gal:galW*wk};
+  const wkMin=monthly?0:book?(n?mins*(I>7?7/I:dN):0)+topMins:mins*n;
+  const galW=monthly?per*area*.623/wk:book?((n?per*(I>7?7/I:dN):0)+top/ty.eff)*area*.623:per*n*area*.623;
+  return {...z,need,net,n,mins,cyc,per:mins/cyc,monthly,topMins,wkMin,gal:galW*wk};
  });
  const n=Math.max(0,...zones.map(z=>z.n));
- const days=pickDays(allowed,n);
- const zDays=zones.map(z=>pickDays(days,z.n)||[]);
+ const every=book&&n&&I>7?I:0;
+ const days=every?[]:pickDays(allowed,n);
+ const zDays=zones.map(z=>every?[]:book&&z.topMins?days.slice(0,2):pickDays(days,z.n)||[]);
  const run=zones.reduce((a,z)=>a+(z.n||z.monthly?z.mins:0),0);
  const [fh,fm]=(S.finish||'07:00').split(':').map(Number);
  const start=Math.floor((fh*60+fm-run)/15)*15;
- const weekMin=zones.reduce((a,z)=>a+z.mins*z.n,0);
+ const weekMin=zones.reduce((a,z)=>a+z.wkMin,0);
+ const short=k?(every?I+'d':n?n+'×':'rain'):'';
+ const head=every?`One heavy watering every ${I} days`:book&&n===2&&zones.some(z=>z.topMins)?`Heavy on ${DAYS[days[0]]}, light top-up ${DAYS[days[1]]}`:book&&n>1?`Heavy watering ${n} days a week: ${days.map(d=>DAYS[d]).join(', ')}`:book&&n?`One heavy watering a week: ${DAYS[days[0]]}`:n?`${n} day${n>1?'s':''} a week: ${days.map(d=>DAYS[d]).join(', ')}`:'';
  const gal=zones.reduce((a,z)=>a+z.gal,0);
  const monthly=zones.some(z=>z.monthly);
- return {m,t,k,status,freeze,zones,n,days,zDays,run,start,weekMin,gal,monthly,rainW,eto:c.eto[m]};
+ return {m,t,k,status,freeze,zones,n,days,zDays,run,start,weekMin,gal,monthly,rainW,eto:c.eto[m],every,book,short,head};
 }
 function tasks(Y,m){
  const p=Y[m],prev=Y[(m+11)%12],next=Y[(m+1)%12],out=[];
@@ -265,6 +349,8 @@ function tasks(Y,m){
  if(p.status==='Winterized')out.push('System off and drained. Keep the controller unplugged or on rain mode.');
  if(p.monthly)out.push('Dormant but dry: one deep watering this month keeps roots alive.');
  if(p.k&&S.rs==='no'&&p.rainW>=.6)out.push('Wet month and no rain sensor: pause the controller for 2 days after ½ in (13 mm) of rain.');
+ if(p.book&&p.n&&!prev.n)out.push('Water when the lawn first shows drought: a dull or bluish tint, or footprints that stay (The Lawn Guide p. 60). Over-watering harms as much as under-watering.');
+ if(p.every&&S.days.length&&S.days.length<7)out.push(`Set the controller to interval mode, every ${p.every} days. If you may only water on set days, use the first allowed day after that.`);
  if(p.k&&S.ctrl==='smart')out.push('Smart controller: leave it on auto; use this month as a check on its run times.');
  return out;
 }
@@ -287,17 +373,25 @@ function climTable(){
   <tr><td>Avg temp</td>${r('temp',v=>Math.round(T(v)))}</tr>`;
 }
 function fillTop(){
- ['units','grass','soil','addr','ctrl','cs','rs','finish','price'].forEach(k=>$(k).value=S[k]);
+ ['units','grass','soil','addr','wm','lt','cal','ctrl','cs','rs','finish','price'].forEach(k=>$(k).value=S[k]);
  $('size').value=Math.round(A(S.size));$('starts').value=String(S.starts);$('preset').value=S.preset||'';
  DAYS.forEach((d,i)=>$('d'+i).checked=S.days.includes(i));
  document.querySelectorAll('.uA').forEach(e=>e.textContent=si()?'m²':'sq ft');
  document.querySelectorAll('.uP').forEach(e=>e.textContent=si()?'per m³':'$ per 1,000 gal');
  climTable();zonesForm();
 }
+function whyRender(now){
+ const sh=south(),col=m=>sh?(m+6)%12:m; // calendar month -> book month
+ $('whyShift').textContent=sh?'; shifted six months because your location is in the southern hemisphere':'';
+ const mk={i:'●',p:'○',n:'·','.':''},nm={i:'best time',p:'possible',n:'if needed','.':'not needed'};
+ $('yr').innerHTML=`<tr><th>Job</th>${MON.map((m,i)=>`<th${i===now?' class="now"':''}>${m}</th>`).join('')}</tr>`+JOBS.map(j=>`<tr><td>${j[0]}</td>${MON.map((m,i)=>{const c=j[1][col(i)];return `<td class="${c==='.'?'':c}${i===now?' now':''}" title="${MON[i]}: ${nm[c]}" aria-label="${MON[i]}: ${nm[c]}">${mk[c]}</td>`}).join('')}</tr>`).join('');
+ const when=code=>{const g=t=>MON.filter((_,i)=>code[col(i)]===t);const a=g('i'),b=g('p');if(code[0]==='n')return 'Any month, if needed';return (a.length?'Best: '+a.join(', '):'')+(b.length?(a.length?'; also ':'')+b.join(', '):'')};
+ $('whyT').innerHTML='<thead><tr><th>Job</th><th>When</th><th>Why</th><th>For your sprinklers</th><th>Pages</th></tr></thead><tbody>'+JOBS.map(j=>`<tr><td>${j[0]}</td><td>${when(j[1])}</td><td>${j[2]}</td><td>${j[3]}</td><td>${j[4].split(', ').map(x=>`<span style="white-space:nowrap">${x}</span>`).join(', ')}</td></tr>`).join('')+'</tbody>';
+}
 function render(){
  const Y=MON.map((_,m)=>month(m)),now=new Date().getMonth();
  const peak=Math.max(1,...Y.map(p=>p.weekMin));
- $('year').innerHTML=Y.map(p=>`<div class="mo${p.k?'':' off'}${p.m===now?' now':''}"><span>${p.k?(p.n?p.n+'×':'rain'):p.monthly?'1/mo':'off'}</span><div class="col" style="height:${p.weekMin/peak*200}px"></div><b>${MON[p.m]}</b><span class="pc">${p.weekMin?Math.round(p.weekMin/peak*100)+'%':''}</span></div>`).join('');
+ $('year').innerHTML=Y.map(p=>`<div class="mo${p.k?'':' off'}${p.m===now?' now':''}"><span>${p.k?p.short:p.monthly?'1/mo':'off'}</span><div class="col" style="height:${p.weekMin/peak*200}px"></div><b>${MON[p.m]}</b><span class="pc">${p.weekMin?Math.round(p.weekMin/peak*100)+'%':''}</span></div>`).join('');
  const galY=Y.reduce((a,p)=>a+p.gal,0),act=Y.filter(p=>p.k).length;
  const priceY=si()?V(galY)/1000*S.price:galY/1000*S.price;
  const sumA=S.zones.reduce((a,z)=>a+num(z.area,0),0);
@@ -306,33 +400,39 @@ function render(){
   <div><div class="big">${MON[Y.reduce((a,b)=>b.weekMin>a.weekMin?b:a).m]}</div><span>peak month, ${Math.round(peak)} min/week</span></div></div>
   <div class="row"><div><div class="big">${fV(galY)}</div><span>water a year</span></div>
   <div><div class="big">${(si()?'':'$')+Math.round(priceY).toLocaleString()}</div><span>a year at your price</span></div></div>
-  <div><span>${fA(sumA)} in ${S.zones.length} zone${S.zones.length===1?'':'s'}; bars show weekly run minutes, days a week (2× = twice a week) and seasonal adjust % of the peak month.</span></div>`;
+  <div><span>${fA(sumA)} in ${S.zones.length} zone${S.zones.length===1?'':'s'}; bars show weekly run minutes, waterings a week (2× = twice a week, 9d = every 9 days) and seasonal adjust % of the peak month.</span></div>`;
  $('place').textContent=S.place?S.place+(S.summary?' — '+S.summary:''):(PRESETS[S.preset]?.n||'Your climate');
  $('areaNote').textContent=Math.abs(sumA-S.size)>1?`Zones add up to ${fA(sumA)}; lawn size is ${fA(S.size)}.`:'';
  // cards
  $('cards').innerHTML=Y.map(p=>{
   const ts=tasks(Y,p.m);
   const zl=p.zones.map((z,i)=>{
-   const v=z.monthly?`${Math.round(z.mins)} min once`:z.n?`${z.cyc>1?z.cyc+'×'+Math.round(z.per):Math.round(z.mins)} min · ${p.zDays[i].map(d=>DAYS[d]).join(' ')}`:'—';
+   const v=z.monthly?`${Math.round(z.mins)} min once`:z.n?`${z.cyc>1?z.cyc+'×'+Math.round(z.per):Math.round(z.mins)} min${z.topMins?` + ${Math.round(z.topMins)} min top-up`:''}${p.every?'':' · '+p.zDays[i].map(d=>DAYS[d]).join(' ')}`:'—';
    return `<li><span>${esc(z.name)}</span><span>${v}</span></li>`}).join('');
-  const head=p.n?`${p.n} day${p.n>1?'s':''} a week: ${p.days.map(d=>DAYS[d]).join(', ')}`:p.monthly?'One deep watering this month':p.k?'Rain covers it; leave on with rain sensor':'No watering';
+  const bk=bookOn()?BOOK[bm(p.m)]:[];
+  const head=p.n?p.head:p.monthly?'One deep watering this month':p.k?'Rain covers it; leave on with rain sensor':'No watering';
   return `<article class="card${p.k||p.monthly?'':' off'}${p.m===now?' now':''}">
    <div class="hd"><h3>${MONTH[p.m]}</h3><span class="tag">${p.status}</span></div>
    <div><b>${head}</b>${p.run?`<div class="note">Start ${fT(p.start)}, done by ${fT(p.start+p.run)}${p.weekMin?` · seasonal adjust ${Math.round(p.weekMin/peak*100)}%`:''}</div>`:''}</div>
    ${p.n||p.monthly?`<ul>${zl}</ul>`:''}
    <div class="facts"><span>Use <b>${fD(p.eto)}</b></span><span>Rain <b>${fD(S.clim.rain[p.m])}</b></span><span>Avg <b>${Math.round(T(p.t))}°</b></span><span>Water <b>${fV(p.gal)}</b></span></div>
+   <div class="note"><b>Mow:</b> ${esc(mowLine(p))}</div>
    ${ts.map(t=>`<div class="task">${esc(t)}</div>`).join('')}
+   ${bk.length?`<details class="bk"${p.m===now?' open':''}><summary>The Lawn Guide: ${bk.length} jobs for ${MONTH[bm(p.m)]}</summary><ul>${bk.map(([t,pg])=>`<li>${esc(t)} <small>p. ${pg}</small></li>`).join('')}</ul></details>`:''}
   </article>`}).join('');
+ whyRender(now);
  // text program
  const L=[`YEAR-ROUND WATERING PROGRAM${S.place?' — '+S.place:''}`,`Lawn ${fA(S.size)} · ${S.grass} season grass · ${S.soil} soil · finish by ${fT(parseInt(S.finish)*60+parseInt(S.finish.split(':')[1]))}`,
   'Zones: '+S.zones.map((z,i)=>`${i+1} ${z.name} (${(TYPES[z.type]||TYPES.rotor).n.toLowerCase()})`).join(', '),''];
  Y.forEach(p=>{
   L.push(`${MONTH[p.m].toUpperCase()} — ${p.status}`);
   if(p.n||p.monthly){
-   L.push(`  ${p.n?'Days: '+p.days.map(d=>DAYS[d]).join(', '):'Once this month, any dry day'}   Start: ${fT(p.start)}${p.weekMin?'   Seasonal adjust: '+Math.round(p.weekMin/peak*100)+'%':''}`);
-   p.zones.forEach((z,i)=>{if(z.n||z.monthly)L.push(`  Zone ${i+1} ${z.name}: ${z.cyc>1?z.cyc+' cycles × '+Math.round(z.per)+' min':Math.round(z.mins)+' min'}${z.n&&p.zDays[i].length<p.days.length?' ('+p.zDays[i].map(d=>DAYS[d]).join(', ')+' only)':''}`)});
+   L.push(`  ${p.every?'Every '+p.every+' days (interval mode)':p.n?'Days: '+p.days.map(d=>DAYS[d]).join(', '):'Once this month, any dry day'}   Start: ${fT(p.start)}${p.weekMin?'   Seasonal adjust: '+Math.round(p.weekMin/peak*100)+'%':''}`);
+   p.zones.forEach((z,i)=>{if(z.n||z.monthly)L.push(`  Zone ${i+1} ${z.name}: ${z.cyc>1?z.cyc+' cycles × '+Math.round(z.per)+' min':Math.round(z.mins)+' min'}${z.topMins?' + top-up '+Math.round(z.topMins)+' min':''}${z.n&&!p.book&&p.zDays[i].length<p.days.length?' ('+p.zDays[i].map(d=>DAYS[d]).join(', ')+' only)':''}`)});
   }else L.push(p.k?'  Rain should cover it. Leave the controller on with the rain sensor.':'  Controller off.');
+  L.push('  Mow: '+mowLine(p));
   tasks(Y,p.m).forEach(t=>L.push('  • '+t));
+  if(bookOn())BOOK[bm(p.m)].forEach(([t,pg])=>L.push(`  ◦ ${t} (Lawn Guide p. ${pg})`));
   L.push('');
  });
  if(S.cs==='no'&&Y.some(p=>p.zones.some(z=>z.cyc>1)))L.push('No cycle-and-soak: use extra start times about an hour apart and set the per-cycle minutes.');
@@ -343,7 +443,7 @@ function render(){
 // ---------- input ----------
 function readTop(){
  const was=S.units;
- ['units','grass','soil','addr','ctrl','cs','rs','price'].forEach(k=>S[k]=$(k).value);
+ ['units','grass','soil','addr','wm','lt','cal','ctrl','cs','rs','price'].forEach(k=>S[k]=$(k).value);
  S.price=num(S.price,0);S.finish=$('finish').value||'07:00';S.starts=+$('starts').value;
  if(S.units===was)S.size=Ain(num($('size').value,0));
  S.days=DAYS.map((d,i)=>$('d'+i).checked?i:-1).filter(i=>i>=0);

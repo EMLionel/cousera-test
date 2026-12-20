@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sprinkler schedule planner</title>
-<meta name="claude:search" content="A lawn sprinkler planner that turns your zones, soil, sun, climate and rainfall into an efficient irrigation controller program. You enter each zone's sprinkler type and conditions and it computes weekly water need, watering days, run times, cycle-and-soak splits and start times. It looks like a green weekly timetable with zone bars, a seasonal adjustment chart and a copyable controller program. Also called an irrigation scheduler or watering calculator.">
+<meta name="author" content="Green Oasis Design, Lionel Ely-Marius">
+<meta name="claude:search" content="A Green Oasis Design lawn sprinkler planner that turns your zones, soil, sun, climate and rainfall into an efficient irrigation controller program. You enter each zone's sprinkler type and conditions and it computes weekly water need, watering days, run times, cycle-and-soak splits and start times. It looks like a green weekly timetable with zone bars, a seasonal adjustment chart and a copyable controller program. Also called an irrigation scheduler or watering calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +22,7 @@ h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px);margin-b
 .band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
 header{background:var(--lawn);color:#fff}
+.brand{font:600 15px/1.2 Archivo,Inter,sans-serif;color:#d5eadb;margin-bottom:10px;display:flex;align-items:center;gap:10px}.brand img{height:40px;width:auto}
 header p{margin:8px 0 0;color:#d5eadb;max-width:62ch}
 .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:stretch}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -75,6 +77,7 @@ footer{background:var(--lawn);color:#d5eadb;font-size:14px}
 <body>
 <header class="band">
  <div class="in">
+  <div class="brand" id="brand">Green Oasis Design</div>
   <h1>Sprinkler schedule planner</h1>
   <p>Water deeply and less often, before sunrise, and only what the grass actually uses. Set up your zones below; the plan and controller program update as you go.</p>
   <div class="hero">
@@ -157,7 +160,7 @@ footer{background:var(--lawn);color:#d5eadb;font-size:14px}
   </section>
  </div>
 </main>
-<footer class="band"><div class="in">Estimates use typical reference evapotranspiration for each climate, standard turf coefficients and soil water-holding values (about). Local conditions vary: watch the lawn and nudge the minutes up or down 10% at a time.</div></footer>
+<footer class="band"><div class="in"><p style="margin:0 0 8px;color:#fff;font-weight:600">© 2026 Green Oasis Design · Lionel Ely-Marius. All rights reserved.</p>Estimates use typical reference evapotranspiration for each climate, standard turf coefficients and soil water-holding values (about). Local conditions vary: watch the lawn and nudge the minutes up or down 10% at a time.</div></footer>
 
 <script>
 {
