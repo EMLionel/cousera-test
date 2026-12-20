@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year-round watering program</title>
+<meta name="claude:search" content="A lawn irrigation planner that builds a full-year, month-by-month sprinkler program from lawn size, address and the sprinkler system used. Enter the address to estimate local climate, describe the zones, sprinkler heads and controller, and get days per week, run times, cycle-and-soak, start times, seasonal adjust percentages, water use and seasonal tasks for every month. Looks like a green yearly bar chart above twelve month cards and a copyable program. Also called an annual irrigation schedule or sprinkler calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1a12);--ink:light-dark(#10201a,#e8f1ea);--mute:light-dark(#4d6157,#a8bcb0);
+--lawn:light-dark(#1f5f2e,#173f22);--lawn2:light-dark(#e9f3eb,#14271a);--line:light-dark(#cfe0d3,#2a4232);
+--water:light-dark(#0a74c9,#4fb0ff);--waterbg:light-dark(#e3f1fc,#0f2a40);--card:light-dark(#ffffff,#112018);--frost:light-dark(#dfe7ef,#1b2530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}h3{font-size:19px}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.top{background:var(--lawn);color:#fff}
+header.top p{margin:8px 0 0;color:#d5eadb;max-width:66ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;margin-top:22px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.year{background:var(--card);color:var(--ink);border-radius:14px;padding:16px 14px 10px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;min-height:270px}
+.mo{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:13px;text-align:center}
+.mo .col{width:100%;border-radius:6px 6px 2px 2px;background:var(--water);min-height:3px}
+.mo.off .col{background:var(--frost)}
+.mo.now b{background:var(--lawn);color:#fff;border-radius:4px;padding:0 4px}
+.mo span{color:var(--mute);line-height:1.2}
+@media(max-width:600px){.mo .pc{display:none}.year{gap:3px;padding-inline:8px}}
+.sum{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:18px;display:grid;gap:14px;align-content:start}
+.big{font:700 clamp(30px,4vw,40px)/1 Archivo,sans-serif}
+.sum span{display:block;color:#d5eadb;font-size:14px}
+.sum .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sum .place{font:600 18px/1.3 Archivo,sans-serif}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input,select,button{font:16px Inter,system-ui,sans-serif;color:var(--ink)}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--lawn);background:var(--lawn);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.6;cursor:wait}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.days label{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink)}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days label:has(input:checked){background:var(--water);border-color:var(--water);color:#fff}
+.days label:has(input:focus-visible){outline:3px solid var(--water);outline-offset:2px}
+.zone{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card)}
+.zone .zh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.zone .zh input{font-weight:600}
+.zone fieldset{margin:0}
+.note{font-size:13px;color:var(--mute)}
+.msg{font-size:14px;margin:4px 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td input{min-height:36px;padding:4px 6px;width:72px;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);display:grid;gap:8px;align-content:start}
+.card.now{border:2px solid var(--lawn)}
+.card.off{background:var(--frost)}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--waterbg);color:var(--water)}
+.card.off .tag{background:var(--bg);color:var(--mute)}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:14px}
+.card li{display:flex;justify-content:space-between;gap:8px}
+.card li span:last-child{font-weight:600;text-align:right}
+.card .task{font-size:14px;background:var(--lawn2);border-radius:8px;padding:8px 10px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.facts b{color:var(--ink)}
+pre{background:var(--lawn2);border-radius:10px;padding:14px;font-size:14px;white-space:pre;overflow-x:auto;max-height:480px}
+footer{background:var(--lawn);color:#d5eadb;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.mo .col{transition:height .3s}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="in">
+  <h1>Year-round watering program</h1>
+  <p>Enter your lawn size, address and sprinkler system. You get a program for every month of the year: which days, how long each zone runs, when to start, and what to do to the system that month.</p>
+  <div class="hero">
+   <div class="year" id="year" aria-label="Weekly run minutes for each month"></div>
+   <div class="sum" id="sum"></div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="in grid">
+  <section id="inputs">
+   <h2>Lawn and location</h2>
+   <fieldset>
+    <label>Units<select id="units"><option value="us">US (sq ft, inches, gallons)</option><option value="si">Metric (m², mm, litres)</option></select></label>
+    <label><span>Lawn size (<span class="uA">sq ft</span>)</span><input id="size" type="number" min="0" step="10" value="5000"></label>
+    <label>Grass type<select id="grass"><option value="cool">Cool season (fescue, bluegrass, rye)</option><option value="warm">Warm season (Bermuda, zoysia, St. Augustine)</option></select></label>
+    <label>Soil<select id="soil"><option value="sand">Sandy</option><option value="loam" selected>Loam</option><option value="clay">Clay</option></select></label>
+   </fieldset>
+   <label for="addr">Address</label>
+   <div class="acts" style="margin-top:4px">
+    <input id="addr" autocomplete="street-address" placeholder="Street, city, state or country" style="flex:1 1 240px;width:auto">
+    <button id="look" type="button">Get local climate</button>
+   </div>
+   <div class="msg" id="lookMsg"></div>
+   <fieldset>
+    <label>Or start from a climate like…<select id="preset"></select></label>
+   </fieldset>
+   <details>
+    <summary class="note" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Monthly climate figures (edit if you know better ones)</summary>
+    <div class="scroll"><table id="clim"></table></div>
+   </details>
+
+   <h2 style="margin-top:28px">Sprinkler system</h2>
+   <fieldset>
+    <label>Controller<select id="ctrl"><option value="basic">Standard timer</option><option value="smart">Smart / weather-based</option></select></label>
+    <label>Cycle-and-soak setting<select id="cs"><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Start times per program<select id="starts"><option>1</option><option>2</option><option selected>3</option><option>4</option><option value="6">6+</option></select></label>
+    <label>Rain sensor<select id="rs"><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Finish watering by<input id="finish" type="time" value="07:00"></label>
+    <label><span>Water price (<span class="uP">$ per 1,000 gal</span>)</span><input id="price" type="number" min="0" step="0.5" value="6"></label>
+   </fieldset>
+   <label style="margin-bottom:6px">Days you're allowed (or willing) to water</label>
+   <div class="days" id="days"></div>
+
+   <h3 style="margin-bottom:10px">Zones</h3>
+   <div id="zones"></div>
+   <div class="acts">
+    <button id="addZone" type="button">Add zone</button>
+    <button id="split" class="ghost" type="button">Split lawn size evenly</button>
+    <span class="note" id="areaNote"></span>
+   </div>
+   <p class="note">Opens with an example 5,000 sq ft yard; replace it with yours. <span id="saved"></span></p>
+  </section>
+
+  <section>
+   <h2>Whole-year program</h2>
+   <p class="note" style="margin-top:-6px">Copy this and keep it next to the controller. A smart controller does the month-to-month changes for you; set its zones to the head type, soil and sun below.</p>
+   <div class="acts"><button id="copy" class="ghost" type="button">Copy program</button><span class="note" id="copied"></span></div>
+   <pre id="prog"></pre>
+   <h3 style="margin:24px 0 8px">How it's worked out</h3>
+   <p class="note" style="font-size:14px">Each month: lawn water use = reference evapotranspiration × grass factor × sun, less 60% of normal rain. Watering days are set so each session refills about half of the water a 6 in root zone holds in your soil, so roots grow deep. Minutes come from each head type's typical rate and evenness. Where heads put water down faster than the soil takes it, the run is split into cycles. Grass dormant in the cold gets no program, and lines are winterized where it freezes.</p>
+  </section>
+ </div>
+</main>
+
+<section class="band" style="background:var(--lawn2)">
+ <div class="in">
+  <h2>Month by month</h2>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+<footer class="band"><div class="in">Climate figures are long-term averages (about), estimated by Claude from the address or taken from the preset, so check them against a local source if you can. Watch the lawn: if it shows footprints or turns dull blue-grey, add 10%; if it's soggy, take 10% off.</div></footer>
+
+<script>
+{
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DIM=[31,28.25,31,30,31,30,31,31,30,31,30,31];
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+// approximate monthly normals: eto & rain in inches per month, temp °F mean
+const PRESETS={
+ desert:{n:'Hot desert (like Phoenix)',eto:[3.2,4.2,6.2,8.4,10.4,11.4,11,9.9,8.4,6.1,3.9,2.9],rain:[.9,.9,1,.3,.1,0,1,1,.6,.6,.7,.9],temp:[56,60,65,73,82,92,95,94,88,76,64,55],grass:'warm',soil:'sand'},
+ socal:{n:'Mediterranean coast (like Los Angeles)',eto:[2.2,2.7,3.7,4.7,5.2,5.9,6.6,6.4,5.1,3.9,2.6,2],rain:[3.1,3.8,2.4,.9,.3,.1,0,0,.2,.7,1,2.3],temp:[58,58,60,62,65,68,72,73,72,68,62,57],grass:'warm',soil:'clay'},
+ texas:{n:'Hot south-central (like Dallas)',eto:[1.8,2.4,3.9,5,6.1,7.4,8.1,7.4,5.6,3.9,2.3,1.7],rain:[2.2,2.7,3.5,3.2,4.9,3.9,2.1,2.1,2.9,4.2,2.8,2.6],temp:[46,51,59,66,74,82,86,86,79,68,56,47],grass:'warm',soil:'clay'},
+ southeast:{n:'Humid southeast (like Atlanta)',eto:[1.5,2,3.3,4.5,5.4,5.8,5.9,5.3,4.2,3,1.9,1.4],rain:[4.2,4.7,4.8,3.4,3.7,4,4.6,4,3.8,3.3,4.1,4],temp:[44,48,55,63,71,78,81,80,74,63,53,46],grass:'warm',soil:'clay'},
+ florida:{n:'Subtropical (like Orlando)',eto:[2.3,2.9,4.2,5.4,6.2,6,6,5.6,4.8,3.9,2.8,2.2],rain:[2.4,2.4,3.5,2.6,3.5,7.6,7.2,7.1,6,3.1,2.2,2.6],temp:[60,63,67,71,77,81,83,83,81,75,68,62],grass:'warm',soil:'sand'},
+ plains:{n:'High plains, dry (like Denver)',eto:[1.2,1.6,2.9,4.3,5.6,6.9,7.3,6.3,4.8,3.2,1.6,1.1],rain:[.4,.4,.9,1.7,2.1,1.9,2.1,1.9,1.1,.9,.6,.4],temp:[31,33,41,48,58,68,74,72,63,51,39,30],grass:'cool',soil:'clay'},
+ midwest:{n:'Continental north (like Chicago)',eto:[.6,1,2,3.2,4.5,5.4,5.8,5,3.6,2.2,1,.6],rain:[2.1,1.9,2.5,3.7,4.5,4.1,3.7,4.9,3.2,3.4,2.9,2.2],temp:[25,29,39,50,60,70,75,73,66,54,41,30],grass:'cool',soil:'clay'},
+ northeast:{n:'Northeast (like New York)',eto:[.7,1.1,2.1,3.3,4.4,5.1,5.5,4.7,3.4,2.1,1.1,.7],rain:[3.6,3.1,4.3,4.1,4.2,4.5,4.6,4.4,4.3,4.4,3.6,4.4],temp:[33,36,43,54,64,73,78,77,70,58,48,38],grass:'cool',soil:'loam'},
+ pnw:{n:'Marine northwest (like Seattle)',eto:[.6,1,1.9,2.8,3.9,4.5,5.3,4.6,3.1,1.6,.7,.5],rain:[5.6,3.5,3.7,2.7,1.9,1.4,.6,.9,1.5,3.5,6.3,5.4],temp:[42,44,47,51,57,62,67,67,62,53,46,41],grass:'cool',soil:'loam'}};
+const TYPES={spray:{n:'Fixed spray heads',pr:1.6,eff:.65},rotor:{n:'Gear rotors',pr:.6,eff:.75},mp:{n:'Rotary nozzles (MP)',pr:.45,eff:.8},impact:{n:'Impact heads',pr:.5,eff:.7},drip:{n:'Subsurface drip',pr:.9,eff:.9}};
+const SOIL={sand:{awc:.06,inf:1,dep:.4},loam:{awc:.15,inf:.5,dep:.2},clay:{awc:.18,inf:.2,dep:.1}};
+const SUN={full:1,part:.75,shade:.5};
+const KC={cool:.8,warm:.6};
+
+const example=()=>({units:'us',size:5000,grass:'cool',soil:'loam',addr:'',preset:'midwest',place:'',summary:'',restr:'',
+ clim:{eto:PRESETS.midwest.eto.slice(),rain:PRESETS.midwest.rain.slice(),temp:PRESETS.midwest.temp.slice()},
+ ctrl:'basic',cs:'yes',starts:3,rs:'yes',finish:'07:00',price:6,days:[0,2,4,5],
+ zones:[{name:'Front lawn',type:'rotor',area:2000,sun:'full'},{name:'Back lawn',type:'rotor',area:2400,sun:'part'},{name:'Side strip',type:'spray',area:600,sun:'full'}]});
+
+let S=example(), docRef=null, timer=null, loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};
+const si=()=>S.units==='si';
+const A=v=>si()?v/10.764:v;          // sq ft -> display
+const Ain=v=>si()?v*10.764:v;        // display -> sq ft
+const D=v=>si()?v*25.4:v;            // inches -> display
+const Din=v=>si()?v/25.4:v;
+const T=v=>si()?(v-32)*5/9:v;
+const Tin=v=>si()?v*9/5+32:v;
+const V=g=>si()?g*3.785:g;           // gallons -> display
+const fA=v=>Math.round(A(v)).toLocaleString()+(si()?' m²':' sq ft');
+const fD=v=>si()?Math.round(D(v))+' mm':v.toFixed(2)+'″';
+const fV=g=>Math.round(V(g)).toLocaleString()+(si()?' L':' gal');
+const fT=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60,ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(mi).padStart(2,'0')} ${ap}`};
+const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${esc(x.n||x)}</option>`).join('');
+
+$('preset').innerHTML='<option value="">Choose a climate…</option>'+opt(PRESETS,'');
+$('days').innerHTML=DAYS.map((d,i)=>`<label><input type="checkbox" id="d${i}">${d}</label>`).join('');
+
+// ---------- model ----------
+function pickDays(allowed,n){
+ if(n<=0)return [];if(n>=allowed.length)return allowed.slice();
+ let best=null,bs=1e9;
+ const go=(st,cur)=>{if(cur.length===n){const g=cur.map((d,i)=>((cur[(i+1)%n]-d+7)%7)||7);const sc=Math.max(...g)-Math.min(...g);if(sc<bs){bs=sc;best=cur.slice()}return}for(let i=st;i<allowed.length;i++)go(i+1,[...cur,allowed[i]])};
+ go(0,[]);return best;
+}
+function month(m){
+ const c=S.clim,wk=DIM[m]/7,t=c.temp[m];
+ const so=SOIL[S.soil],maxPer=6*so.awc*.5;
+ const allowed=S.days.length?S.days.slice().sort((a,b)=>a-b):[0,1,2,3,4,5,6];
+ const warm=S.grass==='warm';
+ const lo=warm?50:35,hi=warm?60:45;
+ const k=t>=hi?1:t>=lo?.5:0;
+ const freeze=t<=34||(m>0&&c.temp[m-1]<=32&&t<40);
+ let status=k===1?'Active':k?'Slowing / waking':'Dormant';
+ if(!k&&freeze)status='Winterized';
+ const rainW=c.rain[m]/wk*.6;
+ const zones=S.zones.map(z=>{
+  const ty=TYPES[z.type]||TYPES.rotor,pr=ty.pr;
+  const need=c.eto[m]/wk*KC[S.grass]*k*SUN[z.sun];
+  const net=Math.max(0,need-rainW);
+  let n=net<.08?0:Math.min(allowed.length,Math.max(1,Math.ceil(net/maxPer-.001)));
+  let per=n?net/n/ty.eff:0,mins=per/pr*60;
+  let monthly=false;
+  if(!k&&!freeze&&c.rain[m]<1){monthly=true;per=.5/ty.eff;mins=per/pr*60;n=0} // dormant & dry: one soak a month
+  let cyc=1;
+  if(pr>so.inf&&mins>0){const maxC=Math.max(3,so.dep/pr*60);cyc=Math.min(4,Math.ceil(mins/maxC))}
+  if(S.cs==='no')cyc=Math.min(cyc,S.starts);
+  const area=num(z.area,0);
+  const galW=monthly?per*area*.623/wk:per*n*area*.623;
+  return {...z,need,net,n,mins,cyc,per:mins/cyc,monthly,gal:galW*wk};
+ });
+ const n=Math.max(0,...zones.map(z=>z.n));
+ const days=pickDays(allowed,n);
+ const zDays=zones.map(z=>pickDays(days,z.n)||[]);
+ const run=zones.reduce((a,z)=>a+(z.n||z.monthly?z.mins:0),0);
+ const [fh,fm]=(S.finish||'07:00').split(':').map(Number);
+ const start=Math.floor((fh*60+fm-run)/15)*15;
+ const weekMin=zones.reduce((a,z)=>a+z.mins*z.n,0);
+ const gal=zones.reduce((a,z)=>a+z.gal,0);
+ const monthly=zones.some(z=>z.monthly);
+ return {m,t,k,status,freeze,zones,n,days,zDays,run,start,weekMin,gal,monthly,rainW,eto:c.eto[m]};
+}
+function tasks(Y,m){
+ const p=Y[m],prev=Y[(m+11)%12],next=Y[(m+1)%12],out=[];
+ const peak=Y.reduce((a,b)=>b.weekMin>a.weekMin?b:a,Y[0]);
+ if(p.k&&!prev.k)out.push(prev.status==='Winterized'?'Spring start-up: open the main valve slowly, run each zone, fix broken or tilted heads, test the rain sensor.':'Grass is waking up: turn the program back on.');
+ if(p.k&&p.m===(peak.m+10)%12)out.push('Before the heat: do a catch-cup test on each zone and clean nozzles.');
+ if(p===peak&&p.weekMin)out.push('Peak month. Fix dry spots by adjusting heads, not by raising every zone.');
+ if(p.k&&next.k<p.k&&next.k!==undefined)out.push('Days are cooling: cut run times as shown next month.');
+ if(next.status==='Winterized'&&p.status!=='Winterized')out.push('Winterize before the first hard freeze: shut off the water, drain or blow out the lines, set the controller to off.');
+ if(p.status==='Winterized')out.push('System off and drained. Keep the controller unplugged or on rain mode.');
+ if(p.monthly)out.push('Dormant but dry: one deep watering this month keeps roots alive.');
+ if(p.k&&S.rs==='no'&&p.rainW>=.6)out.push('Wet month and no rain sensor: pause the controller for 2 days after ½ in (13 mm) of rain.');
+ if(p.k&&S.ctrl==='smart')out.push('Smart controller: leave it on auto; use this month as a check on its run times.');
+ return out;
+}
+
+// ---------- render ----------
+function zonesForm(){
+ $('zones').innerHTML=S.zones.map((z,i)=>`<div class="zone">
+  <div class="zh"><input id="zn${i}" aria-label="Zone name" value="${esc(z.name)}"><button class="ghost" type="button" data-del="${i}">Remove</button></div>
+  <fieldset>
+   <label>Sprinkler heads<select id="zt${i}">${opt(TYPES,z.type)}</select></label>
+   <label>Area (${si()?'m²':'sq ft'})<input id="za${i}" type="number" min="0" step="10" value="${Math.round(A(z.area))}"></label>
+   <label>Sun<select id="zu${i}">${opt({full:'Full sun',part:'Part shade',shade:'Mostly shade'},z.sun)}</select></label>
+  </fieldset></div>`).join('');
+}
+function climTable(){
+ const r=(k,f)=>S.clim[k].map((v,m)=>`<td><input id="c${k}${m}" type="number" step="any" aria-label="${k} ${MON[m]}" value="${f(v)}"></td>`).join('');
+ $('clim').innerHTML=`<tr><th>${si()?'mm / °C':'in / °F'}</th>${MON.map(m=>`<th>${m}</th>`).join('')}</tr>
+  <tr><td>Water use (ETo)</td>${r('eto',v=>si()?Math.round(D(v)):v)}</tr>
+  <tr><td>Rain</td>${r('rain',v=>si()?Math.round(D(v)):v)}</tr>
+  <tr><td>Avg temp</td>${r('temp',v=>Math.round(T(v)))}</tr>`;
+}
+function fillTop(){
+ ['units','grass','soil','addr','ctrl','cs','rs','finish','price'].forEach(k=>$(k).value=S[k]);
+ $('size').value=Math.round(A(S.size));$('starts').value=String(S.starts);$('preset').value=S.preset||'';
+ DAYS.forEach((d,i)=>$('d'+i).checked=S.days.includes(i));
+ document.querySelectorAll('.uA').forEach(e=>e.textContent=si()?'m²':'sq ft');
+ document.querySelectorAll('.uP').forEach(e=>e.textContent=si()?'per m³':'$ per 1,000 gal');
+ climTable();zonesForm();
+}
+function render(){
+ const Y=MON.map((_,m)=>month(m)),now=new Date().getMonth();
+ const peak=Math.max(1,...Y.map(p=>p.weekMin));
+ $('year').innerHTML=Y.map(p=>`<div class="mo${p.k?'':' off'}${p.m===now?' now':''}"><span>${p.k?(p.n?p.n+'×':'rain'):p.monthly?'1/mo':'off'}</span><div class="col" style="height:${p.weekMin/peak*200}px"></div><b>${MON[p.m]}</b><span class="pc">${p.weekMin?Math.round(p.weekMin/peak*100)+'%':''}</span></div>`).join('');
+ const galY=Y.reduce((a,p)=>a+p.gal,0),act=Y.filter(p=>p.k).length;
+ const priceY=si()?V(galY)/1000*S.price:galY/1000*S.price;
+ const sumA=S.zones.reduce((a,z)=>a+num(z.area,0),0);
+ $('sum').innerHTML=`<div class="place" id="place"></div>
+  <div class="row"><div><div class="big">${act}</div><span>months of watering</span></div>
+  <div><div class="big">${MON[Y.reduce((a,b)=>b.weekMin>a.weekMin?b:a).m]}</div><span>peak month, ${Math.round(peak)} min/week</span></div></div>
+  <div class="row"><div><div class="big">${fV(galY)}</div><span>water a year</span></div>
+  <div><div class="big">${(si()?'':'$')+Math.round(priceY).toLocaleString()}</div><span>a year at your price</span></div></div>
+  <div><span>${fA(sumA)} in ${S.zones.length} zone${S.zones.length===1?'':'s'}; bars show weekly run minutes, days a week (2× = twice a week) and seasonal adjust % of the peak month.</span></div>`;
+ $('place').textContent=S.place?S.place+(S.summary?' — '+S.summary:''):(PRESETS[S.preset]?.n||'Your climate');
+ $('areaNote').textContent=Math.abs(sumA-S.size)>1?`Zones add up to ${fA(sumA)}; lawn size is ${fA(S.size)}.`:'';
+ // cards
+ $('cards').innerHTML=Y.map(p=>{
+  const ts=tasks(Y,p.m);
+  const zl=p.zones.map((z,i)=>{
+   const v=z.monthly?`${Math.round(z.mins)} min once`:z.n?`${z.cyc>1?z.cyc+'×'+Math.round(z.per):Math.round(z.mins)} min · ${p.zDays[i].map(d=>DAYS[d]).join(' ')}`:'—';
+   return `<li><span>${esc(z.name)}</span><span>${v}</span></li>`}).join('');
+  const head=p.n?`${p.n} day${p.n>1?'s':''} a week: ${p.days.map(d=>DAYS[d]).join(', ')}`:p.monthly?'One deep watering this month':p.k?'Rain covers it; leave on with rain sensor':'No watering';
+  return `<article class="card${p.k||p.monthly?'':' off'}${p.m===now?' now':''}">
+   <div class="hd"><h3>${MONTH[p.m]}</h3><span class="tag">${p.status}</span></div>
+   <div><b>${head}</b>${p.run?`<div class="note">Start ${fT(p.start)}, done by ${fT(p.start+p.run)}${p.weekMin?` · seasonal adjust ${Math.round(p.weekMin/peak*100)}%`:''}</div>`:''}</div>
+   ${p.n||p.monthly?`<ul>${zl}</ul>`:''}
+   <div class="facts"><span>Use <b>${fD(p.eto)}</b></span><span>Rain <b>${fD(S.clim.rain[p.m])}</b></span><span>Avg <b>${Math.round(T(p.t))}°</b></span><span>Water <b>${fV(p.gal)}</b></span></div>
+   ${ts.map(t=>`<div class="task">${esc(t)}</div>`).join('')}
+  </article>`}).join('');
+ // text program
+ const L=[`YEAR-ROUND WATERING PROGRAM${S.place?' — '+S.place:''}`,`Lawn ${fA(S.size)} · ${S.grass} season grass · ${S.soil} soil · finish by ${fT(parseInt(S.finish)*60+parseInt(S.finish.split(':')[1]))}`,
+  'Zones: '+S.zones.map((z,i)=>`${i+1} ${z.name} (${(TYPES[z.type]||TYPES.rotor).n.toLowerCase()})`).join(', '),''];
+ Y.forEach(p=>{
+  L.push(`${MONTH[p.m].toUpperCase()} — ${p.status}`);
+  if(p.n||p.monthly){
+   L.push(`  ${p.n?'Days: '+p.days.map(d=>DAYS[d]).join(', '):'Once this month, any dry day'}   Start: ${fT(p.start)}${p.weekMin?'   Seasonal adjust: '+Math.round(p.weekMin/peak*100)+'%':''}`);
+   p.zones.forEach((z,i)=>{if(z.n||z.monthly)L.push(`  Zone ${i+1} ${z.name}: ${z.cyc>1?z.cyc+' cycles × '+Math.round(z.per)+' min':Math.round(z.mins)+' min'}${z.n&&p.zDays[i].length<p.days.length?' ('+p.zDays[i].map(d=>DAYS[d]).join(', ')+' only)':''}`)});
+  }else L.push(p.k?'  Rain should cover it. Leave the controller on with the rain sensor.':'  Controller off.');
+  tasks(Y,p.m).forEach(t=>L.push('  • '+t));
+  L.push('');
+ });
+ if(S.cs==='no'&&Y.some(p=>p.zones.some(z=>z.cyc>1)))L.push('No cycle-and-soak: use extra start times about an hour apart and set the per-cycle minutes.');
+ $('prog').textContent=L.join('\n');
+ save();
+}
+
+// ---------- input ----------
+function readTop(){
+ const was=S.units;
+ ['units','grass','soil','addr','ctrl','cs','rs','price'].forEach(k=>S[k]=$(k).value);
+ S.price=num(S.price,0);S.finish=$('finish').value||'07:00';S.starts=+$('starts').value;
+ if(S.units===was)S.size=Ain(num($('size').value,0));
+ S.days=DAYS.map((d,i)=>$('d'+i).checked?i:-1).filter(i=>i>=0);
+ if(S.units!==was){fillTop()}
+}
+$('inputs').addEventListener('input',e=>{
+ const id=e.target.id||'',v=e.target.value;let m;
+ if(id==='preset'){const p=PRESETS[v];if(!p)return;S.preset=v;S.place='';S.summary='';S.clim={eto:p.eto.slice(),rain:p.rain.slice(),temp:p.temp.slice()};S.grass=p.grass;S.soil=p.soil;fillTop();$('lookMsg').textContent='Using typical figures for '+p.n+'.'}
+ else if(m=id.match(/^z([ntau])(\d+)$/)){const z=S.zones[+m[2]];if(!z)return;
+  if(m[1]==='n')z.name=v;if(m[1]==='t')z.type=v;if(m[1]==='a')z.area=Ain(num(v,0));if(m[1]==='u')z.sun=v}
+ else if(m=id.match(/^c(eto|rain|temp)(\d+)$/)){const x=parseFloat(v);if(!isFinite(x))return;S.clim[m[1]][+m[2]]=m[1]==='temp'?Tin(x):Math.max(0,Din(x))}
+ else if(id==='addr')S.addr=v;
+ else readTop();
+ render();
+});
+$('zones').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.zones.splice(+b.dataset.del,1);zonesForm();render()});
+$('addZone').addEventListener('click',()=>{S.zones.push({name:'Zone '+(S.zones.length+1),type:'rotor',area:0,sun:'full'});zonesForm();render();$('zn'+(S.zones.length-1)).focus()});
+$('split').addEventListener('click',()=>{if(!S.zones.length)return;S.zones.forEach(z=>z.area=S.size/S.zones.length);zonesForm();render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('prog').textContent);$('copied').textContent='Copied.'}catch{$('copied').textContent='Select the text and copy it.'}});
+
+// address -> climate via Claude
+const ok12=a=>Array.isArray(a)&&a.length===12&&a.every(x=>typeof x==='number'&&isFinite(x));
+$('look').addEventListener('click',async()=>{
+ const addr=$('addr').value.trim(),msg=$('lookMsg');
+ if(!addr){msg.textContent='Type an address or at least a town first.';return}
+ const sample=window.claude?.use?await claude.use('sample'):null;
+ if(!sample){msg.textContent='Climate lookup isn\'t available here. Choose the climate most like yours below, then edit the monthly figures.';return}
+ $('look').disabled=true;msg.textContent='Asking Claude for this location\'s climate…';
+ try{
+  const r=await sample.json(`You help plan lawn irrigation. For this address, give long-term average climate normals for its location.
+Address: ${addr}
+Reply with JSON only, no prose:
+{"place":"Town, region, country","summary":"short climate description, under 12 words","eto_in":[12 numbers: average reference evapotranspiration in inches per month, January to December],"rain_in":[12 numbers: average precipitation in inches per month, January to December],"temp_f":[12 numbers: average daily mean temperature in °F, January to December],"soil":"sand, loam or clay: the most common lawn soil there","grass":"cool or warm: the usual lawn grass type there","restrictions":"one short sentence on known local or regional outdoor watering rules, or empty string"}
+If the address can't be located, reply {"error":"why"}.`,{modelTier:'default'});
+  if(r?.error||!ok12(r?.eto_in)||!ok12(r?.rain_in)||!ok12(r?.temp_f)){msg.textContent='Couldn\'t place that address'+(r?.error?': '+String(r.error):'')+'. Try adding the town and country, or pick a climate below.';return}
+  S.clim={eto:r.eto_in.map(x=>Math.max(0,x)),rain:r.rain_in.map(x=>Math.max(0,x)),temp:r.temp_f.slice()};
+  S.place=String(r.place||'').slice(0,80);S.summary=String(r.summary||'').slice(0,90);S.restr=String(r.restrictions||'').slice(0,200);S.preset='';
+  if(SOIL[r.soil])S.soil=r.soil;if(KC[r.grass])S.grass=r.grass;
+  fillTop();render();
+  msg.textContent=`Climate set for ${S.place||'this address'} (estimated by Claude; check the monthly figures). Soil and grass were set to what's common there — change them if yours differ.${S.restr?' Watering rules: '+S.restr:''}`;
+ }catch(e){msg.textContent=e?.code==='not_granted'?'Climate lookup wasn\'t allowed. Pick a climate below instead.':e?.code==='rate_limited'?'Too many lookups just now; try again in a minute.':'The lookup failed. Pick a climate below or try again.'}
+ finally{$('look').disabled=false}
+});
+
+// ---------- saving ----------
+function save(){
+ if(!loaded)return;
+ try{localStorage.setItem('yearly-water-plan',JSON.stringify(S))}catch{}
+ if(!docRef)return;
+ clearTimeout(timer);timer=setTimeout(()=>docRef.set({plan:JSON.stringify(S)}).then(()=>$('saved').textContent='Saved to your account.').catch(()=>$('saved').textContent='Saved on this device.'),800);
+}
+const merge=o=>o&&Array.isArray(o.zones)&&o.clim&&ok12(o.clim.eto)?{...example(),...o}:null;
+try{const l=merge(JSON.parse(localStorage.getItem('yearly-water-plan')||'null'));if(l)S=l}catch{}
+fillTop();loaded=true;render();
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  const ref=d.doc('data/users/'+id+'/yearly');
+  const snap=await ref.get();docRef=ref;
+  if(snap.exists){try{const o=merge(JSON.parse(snap.data().plan));if(o){S=o;fillTop();render();$('saved').textContent='Loaded from your account.'}}catch{}}
+ }catch{}
+})();
+}
+</script>
+</body>
+</html>
