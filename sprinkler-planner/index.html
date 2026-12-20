@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprinkler schedule planner</title>
+<meta name="claude:search" content="A lawn sprinkler planner that turns your zones, soil, sun, climate and rainfall into an efficient irrigation controller program. You enter each zone's sprinkler type and conditions and it computes weekly water need, watering days, run times, cycle-and-soak splits and start times. It looks like a green weekly timetable with zone bars, a seasonal adjustment chart and a copyable controller program. Also called an irrigation scheduler or watering calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1a12);--ink:light-dark(#10201a,#e8f1ea);--mute:light-dark(#4d6157,#a8bcb0);
+--lawn:light-dark(#1f5f2e,#173f22);--lawn2:light-dark(#e9f3eb,#14271a);--line:light-dark(#cfe0d3,#2a4232);
+--water:light-dark(#0a74c9,#4fb0ff);--waterbg:light-dark(#e3f1fc,#0f2a40);--warn:light-dark(#a33a00,#ffb27a);--card:light-dark(#ffffff,#112018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}h3{font-size:18px}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--lawn);color:#fff}
+header p{margin:8px 0 0;color:#d5eadb;max-width:62ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:stretch}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.week{background:var(--card);color:var(--ink);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{display:flex;flex-direction:column;gap:4px;min-height:190px;border-radius:8px;padding:6px;background:var(--lawn2)}
+.day.off{background:repeating-linear-gradient(135deg,var(--lawn2) 0 6px,transparent 6px 12px)}
+.day b{font-size:13px;font-family:Archivo,sans-serif}
+.day small{font-size:13px;color:var(--mute)}
+.chip{font-size:13px;line-height:1.25;border-radius:6px;padding:4px 5px;background:var(--water);color:#fff;overflow-wrap:anywhere}
+:root[data-theme=dark] .chip{color:#04121f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip{color:#04121f}}
+.chip i{font-style:normal;opacity:.85;display:block}
+@media(max-width:600px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.day b{width:40px}.day.off{display:none}.chip{overflow-wrap:normal}}
+.sum{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:18px;display:grid;gap:14px;align-content:start}
+.big{font:700 clamp(36px,5vw,52px)/1 Archivo,sans-serif}
+.sum span{display:block;color:#d5eadb;font-size:14px}
+.sum .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sum .w{color:#ffd6b8;font-size:14px}
+main .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){main .grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input,select,button{font:16px Inter,system-ui,sans-serif;color:var(--ink)}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--lawn);background:var(--lawn);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink)}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days label:has(input:checked){background:var(--water);border-color:var(--water);color:#fff}
+.days label:has(input:focus-visible){outline:3px solid var(--water);outline-offset:2px}
+.zone{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card)}
+.zone header{background:none;color:inherit;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.zone header input{font-weight:600}
+.zone fieldset{margin:0}
+.res{font-size:14px;color:var(--mute);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.res b{color:var(--ink)}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:40px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.bar div{height:18px;border-radius:4px;background:var(--water)}
+.bar.now div{background:var(--lawn)}
+.bar.now{font-weight:700}
+pre{background:var(--lawn2);border-radius:10px;padding:14px;font-size:14px;white-space:pre;overflow-x:auto}
+.tip{background:var(--waterbg);border-radius:12px;padding:16px}
+.tip ul{margin:6px 0 0;padding-left:20px}
+.note{font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+footer{background:var(--lawn);color:#d5eadb;font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>Sprinkler schedule planner</h1>
+  <p>Water deeply and less often, before sunrise, and only what the grass actually uses. Set up your zones below; the plan and controller program update as you go.</p>
+  <div class="hero">
+   <div class="week" id="week" aria-label="Weekly watering timetable"></div>
+   <div class="sum" id="sum"></div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="in grid">
+  <section>
+   <h2>Your yard</h2>
+   <fieldset>
+    <label>Climate
+     <select id="climate">
+      <option value="hot">Hot and dry (desert, inland)</option>
+      <option value="warm" selected>Warm (south, summer heat)</option>
+      <option value="mild">Mild (coastal, Pacific NW)</option>
+      <option value="cool">Cool (north, short summer)</option>
+     </select></label>
+    <label>Month to plan
+     <select id="month"></select></label>
+    <label>Grass type
+     <select id="grass">
+      <option value="cool">Cool season (fescue, bluegrass, rye)</option>
+      <option value="warm">Warm season (Bermuda, zoysia, St. Augustine)</option>
+     </select></label>
+   </fieldset>
+   <fieldset>
+    <label>Rain last 7 days (in)<input id="rainPast" type="number" min="0" step="0.05" value="0.2"></label>
+    <label>Rain forecast next 7 days (in)<input id="rainNext" type="number" min="0" step="0.05" value="0"></label>
+    <label>Start time<input id="start" type="time" value="04:30"></label>
+    <label>Water price ($ per 1,000 gal)<input id="price" type="number" min="0" step="0.5" value="6"></label>
+   </fieldset>
+   <label style="margin-bottom:6px">Days you're allowed (or willing) to water</label>
+   <div class="days" id="days"></div>
+
+   <h2 style="margin-top:28px">Zones</h2>
+   <div id="zones"></div>
+   <div class="acts">
+    <button id="addZone" type="button">Add zone</button>
+    <button id="reset" class="ghost" type="button">Reset to example</button>
+    <span class="note" id="saved"></span>
+   </div>
+   <p class="note">Opens with an example yard of four zones; edit or replace them with yours.</p>
+  </section>
+
+  <section>
+   <h2>Controller program</h2>
+   <p class="note" style="margin-top:-6px">Enter this into your timer. Zones run one after another, so cycle-and-soak happens on its own while the other zones water.</p>
+   <div class="acts"><button id="copy" class="ghost" type="button">Copy program</button><span class="note" id="copied"></span></div>
+   <pre id="prog"></pre>
+
+   <h2 style="margin-top:28px">Seasonal adjustment</h2>
+   <p class="note" style="margin-top:-6px">Total run minutes per week for the whole yard, before rain. Use your controller's seasonal % or revisit this each month.</p>
+   <div class="bars" id="season"></div>
+
+   <h2 style="margin-top:28px">Measure your sprinklers</h2>
+   <div class="tip">
+    <b>Catch-cup test.</b> Set 6+ straight-sided cups (tuna cans work) across a zone, run it for a set time, then measure the average depth.
+    <fieldset style="margin-top:10px">
+     <label>Zone<select id="cupZone"></select></label>
+     <label>Minutes run<input id="cupMin" type="number" min="1" value="15"></label>
+     <label>Average depth (in)<input id="cupIn" type="number" min="0" step="0.05" value="0.35"></label>
+    </fieldset>
+    <div class="acts" style="margin:0"><button id="cupApply" type="button">Use this rate</button><span id="cupOut" class="note"></span></div>
+   </div>
+
+   <h2 style="margin-top:28px">Habits that save the most water</h2>
+   <div class="tip">
+    <ul>
+     <li>Finish before about 9–10 am: less evaporation and wind, and leaves dry quickly so fungus doesn't set in.</li>
+     <li>Skip a day after 1/2 in of rain or more; a rain sensor does this for you.</li>
+     <li>Push the screwdriver test: a 6 in screwdriver should slide in easily after watering. If it stops short, water is running off—split into more cycles.</li>
+     <li>Mow at the high setting: taller grass shades its roots and needs less water.</li>
+     <li>Fix tilted, sunken or broken heads and keep spray off pavement.</li>
+    </ul>
+   </div>
+  </section>
+ </div>
+</main>
+<footer class="band"><div class="in">Estimates use typical reference evapotranspiration for each climate, standard turf coefficients and soil water-holding values (about). Local conditions vary: watch the lawn and nudge the minutes up or down 10% at a time.</div></footer>
+
+<script>
+{
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// reference evapotranspiration, inches per week, by month (approximate)
+const ET={hot:[.75,1,1.5,2,2.5,2.9,2.9,2.6,2.1,1.5,.95,.7],
+ warm:[.4,.55,.85,1.2,1.5,1.75,1.8,1.65,1.3,.9,.55,.4],
+ mild:[.3,.4,.6,.85,1.1,1.25,1.4,1.3,1,.65,.4,.3],
+ cool:[.1,.2,.4,.7,1,1.25,1.35,1.15,.8,.45,.2,.1]};
+const KC={cool:.8,warm:.6};
+const SUN={full:1,part:.75,shade:.5};
+const TYPES={spray:{n:'Fixed spray',pr:1.6,eff:.65},rotor:{n:'Rotor',pr:.6,eff:.75},mp:{n:'Rotary nozzle (MP)',pr:.45,eff:.8},drip:{n:'Drip / inline',pr:.9,eff:.9}};
+const SOIL={sand:{n:'Sandy',awc:.06,inf:1,dep:.4,soak:20},loam:{n:'Loam',awc:.15,inf:.5,dep:.2,soak:30},clay:{n:'Clay',awc:.18,inf:.2,dep:.1,soak:60}};
+const SLOPE={flat:{n:'Flat',f:1},gentle:{n:'Gentle',f:.75},steep:{n:'Steep',f:.5}};
+const ROOT=6; // inches of root zone
+
+const example=()=>({climate:'warm',month:new Date().getMonth(),grass:'cool',rainPast:.2,rainNext:0,start:'04:30',price:6,days:[0,2,4,5],
+ zones:[
+  {name:'Front lawn',type:'rotor',pr:.6,soil:'clay',sun:'full',slope:'flat',area:1800},
+  {name:'Back lawn',type:'rotor',pr:.6,soil:'clay',sun:'part',slope:'gentle',area:2400},
+  {name:'Side strip',type:'spray',pr:1.6,soil:'clay',sun:'full',slope:'flat',area:300},
+  {name:'Shady corner',type:'mp',pr:.45,soil:'loam',sun:'shade',slope:'flat',area:500}]});
+
+let S=example(), db=null, docRef=null, loaded=false, timer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${esc(x.n)}</option>`).join('');
+const fmtT=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),mi=m%60,ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(mi).padStart(2,'0')} ${ap}`};
+const num=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};
+
+$('month').innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${['January','February','March','April','May','June','July','August','September','October','November','December'][i]}</option>`).join('');
+$('days').innerHTML=DAYS.map((d,i)=>`<label><input type="checkbox" id="d${i}" value="${i}">${d}</label>`).join('');
+
+// ---------- the model ----------
+function plan(s,month){
+ const et=ET[s.climate][month]*KC[s.grass];
+ const rain=Math.max(0,(s.rainPast*.5+s.rainNext)*.8); // effective rain this week
+ const allowed=s.days.length?s.days.slice().sort((a,b)=>a-b):[0,1,2,3,4,5,6];
+ const zones=s.zones.map(z=>{
+  const t=TYPES[z.type],so=SOIL[z.soil],pr=Math.max(.05,num(z.pr,t.pr));
+  const need=et*SUN[z.sun];
+  const net=Math.max(0,need-rain);
+  const maxPer=ROOT*so.awc*.5; // refill half the root-zone reserve each time
+  let n=net<=0?0:Math.min(allowed.length,Math.max(1,Math.ceil(net/maxPer-.001)));
+  const perNet=n?net/n:0, perGross=perNet/t.eff;
+  const mins=perGross/pr*60;
+  const inf=so.inf*SLOPE[z.slope].f;
+  let cycles=1;
+  if(pr>inf&&mins>0){const maxCyc=Math.max(3,so.dep/pr*60/ (SLOPE[z.slope].f));cycles=Math.min(4,Math.max(1,Math.ceil(mins/maxCyc)))}
+  const gal=perGross*n*num(z.area,0)*.623;
+  return {...z,need,net,n,mins,cycles,cyc:mins/cycles,gal,inf,pr};
+ });
+ return {et,rain,allowed,zones};
+}
+function pickDays(allowed,n){
+ if(n>=allowed.length)return allowed.slice();
+ // spread n days as evenly as possible around the week
+ let best=null,bs=1e9;
+ const combos=(arr,k,st=0,cur=[])=>{if(cur.length===k){const gaps=cur.map((d,i)=>((cur[(i+1)%k]-d+7)%7)||7);const sc=Math.max(...gaps)-Math.min(...gaps);if(sc<bs){bs=sc;best=cur.slice()}return}for(let i=st;i<arr.length;i++){cur.push(arr[i]);combos(arr,k,i+1,cur);cur.pop()}};
+ combos(allowed,n);return best;
+}
+function timeline(p,start){
+ // run first cycle of every zone, then second, etc. Returns per-zone list of [start,end]
+ const [h,m]=start.split(':').map(Number);let t=h*60+m;
+ const maxC=Math.max(1,...p.zones.map(z=>z.cycles));
+ const runs=p.zones.map(()=>[]);
+ for(let c=0;c<maxC;c++){p.zones.forEach((z,i)=>{if(z.mins>0&&c<z.cycles){runs[i].push([t,t+z.cyc]);t+=Math.round(z.cyc)}})}
+ return {runs,end:t};
+}
+
+// ---------- render ----------
+function zonesForm(){
+ $('zones').innerHTML=S.zones.map((z,i)=>`<div class="zone" data-i="${i}">
+  <header><input id="zn${i}" aria-label="Zone name" value="${esc(z.name)}"><button class="ghost" type="button" data-del="${i}" aria-label="Remove ${esc(z.name)}">Remove</button></header>
+  <fieldset>
+   <label>Sprinkler type<select id="zt${i}">${opts(TYPES,z.type)}</select></label>
+   <label>Rate (in/hr)<input id="zp${i}" type="number" min="0.05" step="0.05" value="${z.pr}"></label>
+   <label>Soil<select id="zs${i}">${opts(SOIL,z.soil)}</select></label>
+   <label>Sun<select id="zu${i}">${opts({full:{n:'Full sun'},part:{n:'Part shade'},shade:{n:'Mostly shade'}},z.sun)}</select></label>
+   <label>Slope<select id="zl${i}">${opts(SLOPE,z.slope)}</select></label>
+   <label>Area (sq ft)<input id="za${i}" type="number" min="0" step="50" value="${z.area}"></label>
+  </fieldset>
+  <div class="res" id="zr${i}"></div>
+ </div>`).join('');
+ $('cupZone').innerHTML=S.zones.map((z,i)=>`<option value="${i}">${esc(z.name)}</option>`).join('');
+}
+function fillTop(){
+ $('climate').value=S.climate;$('month').value=S.month;$('grass').value=S.grass;
+ $('rainPast').value=S.rainPast;$('rainNext').value=S.rainNext;$('start').value=S.start;$('price').value=S.price;
+ DAYS.forEach((d,i)=>$('d'+i).checked=S.days.includes(i));
+}
+function render(){
+ const p=plan(S,S.month);
+ const tl=timeline(p,S.start||'04:30');
+ const maxN=Math.max(0,...p.zones.map(z=>z.n));
+ const water=pickDays(p.allowed,maxN)||[];
+ // each zone waters on the first z.n of the chosen days, spread
+ const zDays=p.zones.map(z=>pickDays(water,z.n)||[]);
+ // week grid
+ $('week').innerHTML=DAYS.map((d,di)=>{
+  const allowed=p.allowed.includes(di);
+  const chips=p.zones.map((z,i)=>zDays[i].includes(di)?`<div class="chip">${esc(z.name)}<i>${Math.round(z.mins)} min${z.cycles>1?` · ${z.cycles}×${Math.round(z.cyc)}`:''}</i></div>`:'').join('');
+  return `<div class="day${allowed?'':' off'}"><b>${d}</b>${chips||`<small>${allowed?'Rest':'Off'}</small>`}</div>`}).join('');
+ // summary
+ const gal=p.zones.reduce((a,z)=>a+z.gal,0);
+ const wk=p.zones.reduce((a,z)=>a+z.mins*z.n,0);
+ const startM=(()=>{const[h,m]=(S.start||'04:30').split(':').map(Number);return h*60+m})();
+ const warns=[];
+ if(tl.end>10*60&&startM<tl.end)warns.push(`Runs until ${fmtT(tl.end)}; start earlier so it finishes before 9–10 am.`);
+ if(startM>=18*60)warns.push('Evening watering leaves grass wet overnight; early morning is better.');
+ if(p.zones.every(z=>z.n===0)&&p.zones.length)warns.push('Rain covers this week. Turn the controller off or let the rain sensor skip.');
+ if(!S.days.length)warns.push('No days picked, so every day is allowed.');
+ $('sum').innerHTML=`<div><div class="big">${maxN?maxN+' day'+(maxN>1?'s':''):'Skip'}</div><span>${maxN?'of watering this week: '+water.map(d=>DAYS[d]).join(', '):'no watering needed this week'}</span></div>
+  <div class="row"><div><div class="big" style="font-size:32px">${Math.round(wk)}</div><span>run minutes per week</span></div>
+  <div><div class="big" style="font-size:32px">${Math.round(gal).toLocaleString()}</div><span>gallons per week, about $${(gal/1000*S.price).toFixed(2)}</span></div></div>
+  <div class="row"><div><div class="big" style="font-size:32px">${p.et.toFixed(2)}″</div><span>lawn water use this week</span></div>
+  <div><div class="big" style="font-size:32px">${p.rain.toFixed(2)}″</div><span>counted from rain</span></div></div>
+  <div><span>Start ${fmtT(startM)}, finished by <b style="color:#fff">${fmtT(tl.end)}</b></span></div>
+  ${warns.map(w=>`<div class="w">${esc(w)}</div>`).join('')}`;
+ // zone results
+ p.zones.forEach((z,i)=>{const el=$('zr'+i);if(!el)return;
+  el.innerHTML=z.n?`Needs <b>${z.net.toFixed(2)}″</b> this week → <b>${z.n} day${z.n>1?'s':''} × ${Math.round(z.mins)} min</b>${z.cycles>1?`, split into <b>${z.cycles} cycles of ${Math.round(z.cyc)} min</b> with a soak between (soil takes ${z.inf.toFixed(2)} in/hr, heads put down ${z.pr.toFixed(2)})`:''}. About ${Math.round(z.gal).toLocaleString()} gal/week.`:'Rain covers this zone this week.'});
+ // program
+ const lines=[`PROGRAM A`,`Watering days: ${water.length?water.map(d=>DAYS[d]).join(', '):'none this week'}`];
+ const maxC=Math.max(1,...p.zones.map(z=>z.cycles));
+ lines.push(`Start time${maxC>1?'s':''}: ${fmtT(startM)}${maxC>1?'  (zones cycle '+maxC+' times through the program)':''}`,'');
+ lines.push('Zone  Name               Minutes per cycle  Cycles  Days');
+ p.zones.forEach((z,i)=>lines.push(`${String(i+1).padEnd(6)}${String(z.name).slice(0,18).padEnd(19)}${String(z.n?Math.round(z.cyc):0).padEnd(19)}${String(z.n?z.cycles:0).padEnd(8)}${zDays[i].map(d=>DAYS[d]).join(' ')||'-'}`));
+ lines.push('',`Ends about ${fmtT(tl.end)}.`);
+ if(new Set(zDays.map(d=>d.join())).size>1)lines.push('Zones water on different days: use one program per day pattern if your timer needs it.');
+ if(maxC>1)lines.push('If your timer has no cycle setting, add more start times to the program, spaced by the full program length, and set the per-cycle minutes.');
+ $('prog').textContent=lines.join('\n');
+ // season
+ const yr=MONTHS.map((m,mi)=>{const q=plan({...S,rainPast:0,rainNext:0},mi);return q.zones.reduce((a,z)=>a+z.mins*z.n,0)});
+ const mx=Math.max(1,...yr);
+ $('season').innerHTML=yr.map((v,mi)=>`<div class="bar${mi===+S.month?' now':''}"><span>${MONTHS[mi]}</span><div style="width:${Math.max(1,v/mx*100)}%"></div><span>${Math.round(v)} min</span></div>`).join('');
+ save();
+}
+
+// ---------- input handling ----------
+function readTop(){
+ S.climate=$('climate').value;S.month=+$('month').value;S.grass=$('grass').value;
+ S.rainPast=num($('rainPast').value,0);S.rainNext=num($('rainNext').value,0);
+ S.start=$('start').value||'04:30';S.price=num($('price').value,0);
+ S.days=DAYS.map((d,i)=>$('d'+i).checked?i:-1).filter(i=>i>=0);
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id||'';const m=id.match(/^z([ntpsula])(\d+)$/);
+ if(m){const z=S.zones[+m[2]];if(!z)return;const v=e.target.value;
+  if(m[1]==='n'){z.name=v;const o=$('cupZone').options[+m[2]];if(o)o.textContent=v}
+  if(m[1]==='t'){z.type=v;z.pr=TYPES[v].pr;$('zp'+m[2]).value=z.pr}
+  if(m[1]==='p')z.pr=num(v,z.pr);if(m[1]==='s')z.soil=v;if(m[1]==='u')z.sun=v;if(m[1]==='l')z.slope=v;if(m[1]==='a')z.area=num(v,0);
+ }else if(e.target.closest('main section:first-child')&&!e.target.closest('.zone'))readTop();
+ else return;
+ render();
+});
+$('zones').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.zones.splice(+b.dataset.del,1);zonesForm();render()});
+$('addZone').addEventListener('click',()=>{S.zones.push({name:'Zone '+(S.zones.length+1),type:'rotor',pr:.6,soil:'loam',sun:'full',slope:'flat',area:1000});zonesForm();render();$('zn'+(S.zones.length-1)).focus()});
+$('reset').addEventListener('click',()=>{S=example();fillTop();zonesForm();render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('prog').textContent);$('copied').textContent='Copied.'}catch{$('copied').textContent='Select the text and copy it.'}});
+const cup=()=>{const r=num($('cupIn').value,0)/Math.max(1,num($('cupMin').value,1))*60;$('cupOut').textContent=`= ${r.toFixed(2)} in/hr`;return r};
+['cupIn','cupMin'].forEach(i=>$(i).addEventListener('input',cup));
+$('cupApply').addEventListener('click',()=>{const i=+$('cupZone').value,r=+cup().toFixed(2);if(!S.zones[i]||!r)return;S.zones[i].pr=r;$('zp'+i).value=r;render();$('cupOut').textContent=`Set ${S.zones[i].name} to ${r} in/hr`});
+
+// ---------- saving ----------
+function save(){
+ if(!loaded)return;
+ try{localStorage.setItem('sprinkler-plan',JSON.stringify(S))}catch{}
+ if(!docRef)return;
+ clearTimeout(timer);timer=setTimeout(()=>{docRef.set({plan:JSON.stringify(S)}).then(()=>$('saved').textContent='Saved to your account.').catch(()=>$('saved').textContent='Saved on this device.')},800);
+}
+function apply(obj){if(obj&&Array.isArray(obj.zones)){S={...example(),...obj};fillTop();zonesForm();render()}}
+try{const l=JSON.parse(localStorage.getItem('sprinkler-plan')||'null');if(l)S={...S,...l}}catch{}
+fillTop();zonesForm();cup();loaded=true;render();
+
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  const ref=d.doc('data/users/'+id+'/plan');
+  const to=setTimeout(()=>{$('saved').textContent='Saved on this device.'},10000);
+  const snap=await ref.get();clearTimeout(to);
+  docRef=ref;
+  if(snap.exists){try{apply(JSON.parse(snap.data().plan))}catch{}$('saved').textContent='Loaded from your account.'}
+ }catch{$('saved').textContent='Saved on this device.'}
+})();
+}
+</script>
+</body>
+</html>
